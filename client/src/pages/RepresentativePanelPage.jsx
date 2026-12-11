@@ -7,6 +7,7 @@ import { useDebounce } from "../hooks/useDebounce";
 import { useAuth } from "../auth/AuthContext";
 import { useConfirm } from "../ui/ConfirmContext";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import "../styles/Dashboard.css";
 import { useCollege } from "../college/CollegeContext";
 import { apiClient } from "../lib/apiClient";
@@ -1345,11 +1346,25 @@ export function RepresentativePanelPage() {
     <div className="dense-admin">
       <div className="page-stack">
         {(!user?.collegeName || user?.representativeRequestStatus !== "approved") && (
-          <div className="status-banner warning" style={{ marginBottom: "1.5rem", padding: "1rem", borderRadius: "8px", background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.2)" }}>
-            <p style={{ color: "var(--color-amber-500-adaptive, #d97706)", fontWeight: "var(--fw-head)", margin: 0 }}>
-              ⚠️ {!user?.collegeName 
-                ? <span>Action Required: Please go to <Link to="/account" style={{ color: "inherit", textDecoration: "underline" }}>Account Settings</Link> to submit your college details and initiate your representative request.</span>
-                : "Your representative request is currently pending admin approval. You have student-level access in the meantime."
+          <div
+            className="status-banner warning"
+            style={{
+              marginBottom: "20px",
+              padding: "14px 16px",
+              borderRadius: "10px",
+              background: "rgba(217, 119, 6, 0.08)",
+              border: "1px solid rgba(217, 119, 6, 0.24)",
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              color: "#d97706"
+            }}
+          >
+            <PortalIcon name="alert" size={16} />
+            <p style={{ fontWeight: 500, fontSize: "0.875rem", margin: 0 }}>
+              {!user?.collegeName
+                ? <span>Action required: go to <Link to="/account" style={{ color: "inherit", textDecoration: "underline" }}>Account Settings</Link> to submit your college details and initiate your representative request.</span>
+                : "Your representative request is pending admin approval. You have student-level access in the meantime."
               }
             </p>
           </div>
@@ -1359,8 +1374,8 @@ export function RepresentativePanelPage() {
           {/* Header */}
           <div className="overview-hero-header">
             <span className="overview-eyebrow-chip">
-              <span>🏛️</span>
-              <span>Representative Panel</span>
+              <PortalIcon name="building" size={14} />
+              <span>Representative panel</span>
             </span>
             <h1 className="overview-hero-title">
               {user?.collegeName || "Representative Dashboard"}
@@ -1376,29 +1391,16 @@ export function RepresentativePanelPage() {
           {/* Stat Tiles */}
           <div className="overview-stat-strip">
             {stats.map((item, index) => {
-              const statIcons = ["🏫", "📋", "🪪", "📖", "🔍"];
-              const statColors = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#3b82f6"];
-              const statGradients = [
-                "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.03))",
-                "linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.03))",
-                "linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.03))",
-                "linear-gradient(135deg, rgba(236,72,153,0.15), rgba(236,72,153,0.03))",
-                "linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.03))",
-              ];
+              const statIcons = ["building", "clipboard", "id-card", "books", "search"];
               return (
-                <article
-                  className="overview-stat-tile"
-                  key={item.label}
-                  style={{ background: statGradients[index], borderColor: `${statColors[index]}30` }}
-                >
-                  <div className="stat-tile-accent" style={{ background: statColors[index] }} />
+                <article className="overview-stat-tile" key={item.label}>
                   <div className="stat-tile-header">
-                    <span className="stat-tile-icon" style={{ background: `${statColors[index]}20`, color: statColors[index] }}>
-                      {statIcons[index]}
+                    <span className="stat-tile-icon">
+                      <PortalIcon name={statIcons[index] || "layers"} size={16} />
                     </span>
                     <p className="overview-stat-label">{item.label}</p>
                   </div>
-                  <h2 className="stat-tile-value" style={{ color: statColors[index] }}>{item.value}</h2>
+                  <h2 className="stat-tile-value">{item.value}</h2>
                   <p className="stat-tile-note">{item.note}</p>
                 </article>
               );
@@ -1471,24 +1473,24 @@ export function RepresentativePanelPage() {
           description="Visual breakdown of your managed resources, subject loads, and quiz engagement."
         >
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "1.5rem" }}>
-            <ChartCard 
-              title="Subject Distribution" 
-              subtitle="Subjects managed per assigned college" 
-              icon="📚"
+            <ChartCard
+              title="Subject Distribution"
+              subtitle="Subjects managed per assigned college"
+              icon={<PortalIcon name="books" size={18} />}
             >
               <CustomPieChart data={subjectDistributionData} />
             </ChartCard>
 
-            <ChartCard 
-              title="Quiz Deployments" 
-              subtitle="Status of your recently arranged quizzes" 
-              icon="🎯"
+            <ChartCard
+              title="Quiz Deployments"
+              subtitle="Status of your recently arranged quizzes"
+              icon={<PortalIcon name="check-circle" size={18} />}
             >
-              <CustomBarChart 
-                data={quizActivityData} 
+              <CustomBarChart
+                data={quizActivityData}
                 bars={[
-                  { dataKey: "active", name: "Active Quizzes", color: "#f59e0b" },
-                  { dataKey: "completed", name: "Completed Quizzes", color: "#10b981" }
+                  { dataKey: "active", name: "Active Quizzes", color: "#2563eb" },
+                  { dataKey: "completed", name: "Completed Quizzes", color: "#16a34a" }
                 ]}
               />
             </ChartCard>
@@ -1619,47 +1621,30 @@ export function RepresentativePanelPage() {
               />
             </label>
           </div>
-          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <span style={{ fontSize: "0.9rem", fontWeight: "var(--fw-head)", color: "#f8fafc" }}>Cut Off Summary (Text / General Details)</span>
+          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--glass-text-primary)" }}>Cut Off Summary (Text / General Details)</span>
             <textarea
               id="profileForm_7"
               name="profileForm_7"
+              className="panel-textarea"
               onChange={(event) =>
                 setProfileForm((current) => ({ ...current, cutOffSummary: event.target.value }))
               }
-              placeholder="Provide a general summary of the cut-off trends or additional details here..."
+              placeholder="Summarize recent cut-off trends or notes"
               value={profileForm.cutOffSummary}
               rows={4}
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "8px",
-                background: "rgba(255, 255, 255, 0.05)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-                color: "#f8fafc",
-                fontSize: "0.9rem",
-                resize: "vertical"
-              }}
             />
           </div>
-          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "1rem" }}>
-            <span style={{ fontSize: "0.9rem", fontWeight: "var(--fw-head)", color: "#f8fafc" }}>Cut Off Mapping (Branch-wise List)</span>
-            <div style={{
-              background: "rgba(255, 255, 255, 0.02)",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-              borderRadius: "8px",
-              padding: "1rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.75rem"
-            }}>
+          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--glass-text-primary)" }}>Cut Off Mapping (Branch-wise List)</span>
+            <div className="surface-inset-box" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {(profileForm.cutOffList || []).length === 0 ? (
-                <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>No branch cutoffs added yet.</p>
+                <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>No branch cutoffs added yet.</p>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   {(profileForm.cutOffList || []).map((row, index) => (
-                    <div key={`cutoff-${index}`} style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                    <div key={`cutoff-${index}`} style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                         <input
                           id="cutoffBranch"
                           name="cutoffBranch"
@@ -1681,25 +1666,12 @@ export function RepresentativePanelPage() {
                       </div>
                       <button
                         type="button"
+                        className="resource-icon-btn delete"
                         onClick={() => handleRemoveCutOffRow(index)}
-                        style={{
-                          background: "rgba(239, 68, 68, 0.1)",
-                          color: "#ef4444",
-                          border: "1px solid rgba(239, 68, 68, 0.2)",
-                          borderRadius: "4px",
-                          width: "32px",
-                          height: "32px",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "1.2rem",
-                          fontWeight: "var(--fw-head)",
-                          transition: "all 0.2s ease"
-                        }}
                         title="Remove row"
+                        aria-label="Remove row"
                       >
-                        &times;
+                        <PortalIcon name="x" size={14} />
                       </button>
                     </div>
                   ))}
@@ -1708,55 +1680,38 @@ export function RepresentativePanelPage() {
               <button
                 type="button"
                 onClick={handleAddCutOffRow}
-                className="glowing-btn primary small" 
-                style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block", width: "fit-content", padding: "6px 12px", fontSize: "0.85rem", marginTop: "0.25rem" }}
+                className="action-button neutral"
+                style={{ width: "fit-content" }}
               >
-                + Add Branch Cut-off
+                Add Branch Cut-off
               </button>
             </div>
           </div>
 
-          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "1rem" }}>
-            <span style={{ fontSize: "0.9rem", fontWeight: "var(--fw-head)", color: "#f8fafc" }}>Placement Report Summary (Text / General Details)</span>
+          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--glass-text-primary)" }}>Placement Report Summary (Text / General Details)</span>
             <textarea
               id="profileForm_8"
               name="profileForm_8"
+              className="panel-textarea"
               onChange={(event) =>
                 setProfileForm((current) => ({ ...current, placementReport: event.target.value }))
               }
-              placeholder="Provide a general summary of the placements, highlights, and top recruiters..."
+              placeholder="Summarize placements, highlights, and recruiters"
               value={profileForm.placementReport}
               rows={4}
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "8px",
-                background: "rgba(255, 255, 255, 0.05)",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-                color: "#f8fafc",
-                fontSize: "0.9rem",
-                resize: "vertical"
-              }}
             />
           </div>
-          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "1rem" }}>
-            <span style={{ fontSize: "0.9rem", fontWeight: "var(--fw-head)", color: "#f8fafc" }}>Placement Mapping (Branch-wise List)</span>
-            <div style={{
-              background: "rgba(255, 255, 255, 0.02)",
-              border: "1px solid rgba(255, 255, 255, 0.05)",
-              borderRadius: "8px",
-              padding: "1rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.75rem"
-            }}>
+          <div className="auth-field" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "16px" }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 500, color: "var(--glass-text-primary)" }}>Placement Mapping (Branch-wise List)</span>
+            <div className="surface-inset-box" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {(profileForm.placementList || []).length === 0 ? (
-                <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>No branch placements added yet.</p>
+                <p className="muted" style={{ margin: 0, fontSize: "0.875rem" }}>No branch placements added yet.</p>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                   {(profileForm.placementList || []).map((row, index) => (
-                    <div key={`placement-${index}`} style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
-                      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                    <div key={`placement-${index}`} style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
                         <input
                           id="placementBranch"
                           name="placementBranch"
@@ -1778,25 +1733,12 @@ export function RepresentativePanelPage() {
                       </div>
                       <button
                         type="button"
+                        className="resource-icon-btn delete"
                         onClick={() => handleRemovePlacementRow(index)}
-                        style={{
-                          background: "rgba(239, 68, 68, 0.1)",
-                          color: "#ef4444",
-                          border: "1px solid rgba(239, 68, 68, 0.2)",
-                          borderRadius: "4px",
-                          width: "32px",
-                          height: "32px",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "1.2rem",
-                          fontWeight: "var(--fw-head)",
-                          transition: "all 0.2s ease"
-                        }}
                         title="Remove row"
+                        aria-label="Remove row"
                       >
-                        &times;
+                        <PortalIcon name="x" size={14} />
                       </button>
                     </div>
                   ))}
@@ -1805,10 +1747,10 @@ export function RepresentativePanelPage() {
               <button
                 type="button"
                 onClick={handleAddPlacementRow}
-                className="glowing-btn primary small" 
-                style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block", width: "fit-content", padding: "6px 12px", fontSize: "0.85rem", marginTop: "0.25rem" }}
+                className="action-button neutral"
+                style={{ width: "fit-content" }}
               >
-                + Add Branch Placement
+                Add Branch Placement
               </button>
             </div>
           </div>
@@ -1865,7 +1807,7 @@ export function RepresentativePanelPage() {
                   : "Save College Details"}
             </button>
             {editingProfileId ? (
-              <button className="glowing-btn primary small" style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block" }} onClick={resetProfileForm} type="button">
+              <button className="action-button neutral" onClick={resetProfileForm} type="button">
                 Cancel Edit
               </button>
             ) : null}
@@ -1876,14 +1818,14 @@ export function RepresentativePanelPage() {
 
       {activeTab === 'settings' && (
         <SectionCard title="Settings">
-          <div className="danger-zone" style={{ border: '1px solid #ef4444', borderRadius: '8px', padding: '1.5rem', backgroundColor: 'rgba(239, 68, 68, 0.05)' }}>
-            <h3 style={{ color: '#ef4444', marginTop: 0 }}>Danger Zone</h3>
-            <p style={{ marginBottom: '1.5rem', color: 'var(--text-color)' }}>
-              Transfer your College Representative rights to another student in your college. 
-              <strong> You will instantly lose access to this panel upon a successful transfer.</strong>
+          <div className="surface-danger-box" style={{ padding: "24px" }}>
+            <h3 style={{ color: "var(--btn-danger-text)", marginTop: 0 }}>Danger Zone</h3>
+            <p style={{ marginBottom: "20px", color: "var(--glass-text-secondary)", lineHeight: 1.5 }}>
+              Transfer your College Representative rights to another student in your college.{" "}
+              <strong style={{ color: "var(--glass-text-primary)" }}>You will immediately lose access to this panel upon transfer.</strong>
             </p>
-            <form onSubmit={handleTransferRights} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end' }}>
-              <label className="form-field" style={{ flex: 1, marginBottom: 0 }}>
+            <form onSubmit={handleTransferRights} style={{ display: "flex", gap: "12px", alignItems: "flex-end", flexWrap: "wrap" }}>
+              <label className="form-field" style={{ flex: 1, minWidth: "220px", marginBottom: 0 }}>
                 <span>New Representative's Email</span>
                 <input
                   id="transferEmail"
@@ -1896,11 +1838,11 @@ export function RepresentativePanelPage() {
                   disabled={transferring}
                 />
               </label>
-              <button 
-                type="submit" 
-                className="btn btn-danger" 
+              <button
+                type="submit"
+                className="action-button reject"
                 disabled={transferring || !transferEmail}
-                style={{ backgroundColor: '#ef4444', color: 'white', padding: '0.75rem 1.5rem', borderRadius: '8px', border: 'none', fontWeight: "var(--fw-head)", cursor: transferring ? 'not-allowed' : 'pointer' }}
+                style={{ padding: "10px 18px" }}
               >
                 {transferring ? "Transferring..." : "Transfer Rights"}
               </button>
@@ -1913,8 +1855,10 @@ export function RepresentativePanelPage() {
         <SectionCard title="Reported Resources" description="Review and moderate resources flagged by students.">
           {reports.length === 0 ? (
             <div className="empty-state">
-              <span className="empty-icon">✅</span>
-              <p>No pending reports!</p>
+              <span className="empty-icon">
+                <PortalIcon name="check-circle" size={24} />
+              </span>
+              <p>No pending reports</p>
             </div>
           ) : (
             <div className="table-responsive">
@@ -1949,22 +1893,28 @@ export function RepresentativePanelPage() {
                       </td>
                       <td>{new Date(report.createdAt).toLocaleDateString()}</td>
                       <td>
-                        <div className="action-buttons">
+                        <div className="action-buttons" style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                           {report.resourceId && (
                             <button
-                              className="btn btn-danger btn-sm"
+                              className="action-button reject"
                               onClick={() => handleDeleteReportedResource(report._id, report.resourceId._id)}
                               title="Delete the underlying resource"
+                              type="button"
+                              style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                             >
-                              🗑️ Delete
+                              <PortalIcon name="trash" size={14} />
+                              <span>Delete</span>
                             </button>
                           )}
                           <button
-                            className="btn btn-secondary btn-sm"
+                            className="action-button neutral"
                             onClick={() => handleDismissReport(report._id)}
                             title="Dismiss this report without deleting the resource"
+                            type="button"
+                            style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                           >
-                            ✅ Dismiss
+                            <PortalIcon name="check" size={14} />
+                            <span>Dismiss</span>
                           </button>
                         </div>
                       </td>
@@ -2376,7 +2326,7 @@ export function RepresentativePanelPage() {
                   />
                 </label>
                 <div className="panel-actions">
-                  <button className="glowing-btn primary small" style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block" }} onClick={addQuizQuestion} type="button">
+                  <button className="action-button neutral" onClick={addQuizQuestion} type="button">
                     Add Question
                   </button>
                   <button
@@ -2400,7 +2350,7 @@ export function RepresentativePanelPage() {
                   : "Create Quiz Arrangement"}
             </button>
             {editingQuizId ? (
-              <button className="glowing-btn primary small" style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block" }} onClick={resetQuizForm} type="button">
+              <button className="action-button neutral" onClick={resetQuizForm} type="button">
                 Cancel Edit
               </button>
             ) : null}
@@ -2447,11 +2397,11 @@ export function RepresentativePanelPage() {
                   Delete Quiz
                 </button>
                 {!quiz.isEnded && (
-                  <button className="action-button reject" onClick={() => handleEndQuiz(quiz._id)} type="button" style={{ backgroundColor: '#f59e0b', borderColor: '#f59e0b', color: 'white' }}>
+                  <button className="action-button neutral" onClick={() => handleEndQuiz(quiz._id)} type="button">
                     End Quiz
                   </button>
                 )}
-                <Link className="glowing-btn primary small" style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block" }} to={`/quizzes/${quiz._id}/results`}>
+                <Link className="action-button approve" style={{ textDecoration: "none" }} to={`/quizzes/${quiz._id}/results`}>
                   View Results
                 </Link>
               </div>
@@ -2472,7 +2422,7 @@ export function RepresentativePanelPage() {
             name="collegeSearch"
             className="college-search"
             onChange={(event) => setCollegeSearch(event.target.value)}
-            placeholder="Search your college, course, or exam details..."
+            placeholder="Search college or course"
             type="text"
             value={collegeSearch}
           />
@@ -2502,7 +2452,7 @@ export function RepresentativePanelPage() {
               ) === index;
 
             return (
-            <article className="dashboard-premium-card" style={{ marginBottom: "1.5rem" }} key={item._id}>
+            <article className="panel-card" key={item._id}>
               <h3>{item.collegeName}</h3>
               <p className="muted">
                 Course: {item.courseName} | Semester count is branch-defined
@@ -2512,20 +2462,21 @@ export function RepresentativePanelPage() {
               </p>
               <div className="panel-actions">
                 <Link
-                  className="glowing-btn primary small" style={{ marginRight: "10px", marginBottom: "10px", display: "inline-block" }}
+                  className="action-button approve"
+                  style={{ textDecoration: "none" }}
                   to={`/dashboard/${normalizeRouteId(item.courseName)}`}
                 >
                   Open Course Page
                 </Link>
-                <button className="glowing-btn secondary small" style={{ marginRight: "10px", marginBottom: "10px" }} onClick={() => handleEditCourse(item)} type="button">
+                <button className="action-button neutral" onClick={() => handleEditCourse(item)} type="button">
                   Edit Course
                 </button>
-                <button className="glowing-btn danger small" style={{ marginRight: "10px", marginBottom: "10px" }} onClick={() => handleDeleteCourse(item)} type="button">
+                <button className="action-button reject" onClick={() => handleDeleteCourse(item)} type="button">
                   Delete Course
                 </button>
                 {isFirstCollegeCard ? (
                   <button
-                    className="glowing-btn danger small" style={{ marginBottom: "10px" }} onClick={() => handleDeleteCollege(item)} type="button"
+                    className="action-button reject" onClick={() => handleDeleteCollege(item)} type="button"
                   >
                     Delete College
                   </button>
@@ -2539,8 +2490,8 @@ export function RepresentativePanelPage() {
                   <p className="muted">
                     Rankings: NIRF {item.profile.rankings?.nirf || "-"} | QS {item.profile.rankings?.qs || "-"} | Other {item.profile.rankings?.other || "-"}
                   </p>
-                  <p className="muted" style={{ marginTop: "0.25rem" }}>
-                    Profile Scope: <strong style={{ color: "#ffcf7c", textTransform: "uppercase" }}>{item.profile.courseId || "overall"}</strong>
+                  <p className="muted" style={{ marginTop: "4px" }}>
+                    Profile scope: <strong style={{ color: "var(--glass-text-primary)", fontWeight: 500 }}>{item.profile.courseId || "overall"}</strong>
                   </p>
                   <div className="panel-actions">
                     <button

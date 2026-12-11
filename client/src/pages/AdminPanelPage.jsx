@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useConfirm } from "../ui/ConfirmContext";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { apiClient, buildAuthorizedApiUrl } from "../lib/apiClient";
 import { requestDeletePassword } from "../lib/deleteWithPassword";
 import { useToast } from "../ui/ToastContext";
@@ -869,72 +870,80 @@ export function AdminPanelPage() {
         ) : analytics ? (
           <div className="analytics-dashboard">
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "1.5rem", marginBottom: "2rem" }}>
-              <ChartCard 
-                title="User Demographics" 
+              <ChartCard
+                title="User Demographics"
                 subtitle={`${analytics.totalUsers} Total Users (${analytics.activeUsers} Active)`}
-                icon="👥"
+                icon={<PortalIcon name="user" size={18} />}
               >
-                <CustomPieChart 
+                <CustomPieChart
                   data={[
                     { name: 'Students', value: analytics.roleDistribution?.students || 0 },
                     { name: 'Representatives', value: analytics.roleDistribution?.representatives || 0 }
-                  ]} 
+                  ]}
                 />
               </ChartCard>
 
-              <ChartCard 
-                title="Platform Activity" 
-                subtitle={`Total resources and active operations`}
-                icon="⚡"
+              <ChartCard
+                title="Platform Activity"
+                subtitle="Total resources and active operations"
+                icon={<PortalIcon name="layers" size={18} />}
               >
-                <CustomBarChart 
+                <CustomBarChart
                   data={[
                     { name: 'Resources', total: analytics.totalResources, new: analytics.resourcesThisWeek },
                     { name: 'Colleges', total: analytics.totalColleges, new: 0 },
                     { name: 'Reports', total: analytics.activeReports, new: 0 }
                   ]}
                   bars={[
-                    { dataKey: "total", name: "Total Count", color: "#6366f1" },
-                    { dataKey: "new", name: "New This Week", color: "#10b981" }
+                    { dataKey: "total", name: "Total Count", color: "#2563eb" },
+                    { dataKey: "new", name: "New This Week", color: "#16a34a" }
                   ]}
                 />
               </ChartCard>
             </div>
-            
+
             <div className="analytics-cards">
-              <article className="analytics-card gradient-primary">
-                <div className="analytics-card-icon">👥</div>
+              <article className="analytics-card">
+                <div className="analytics-card-icon">
+                  <PortalIcon name="user" size={18} />
+                </div>
                 <div className="analytics-card-content">
-                  <p className="analytics-label">Total Users</p>
+                  <p className="analytics-label">Total users</p>
                   <h3 className="analytics-value">{analytics.totalUsers}</h3>
                   <p className="analytics-note">{analytics.activeUsers} Active</p>
                 </div>
               </article>
               <article className="analytics-card">
-                <div className="analytics-card-icon">🎓</div>
+                <div className="analytics-card-icon">
+                  <PortalIcon name="id-card" size={18} />
+                </div>
                 <div className="analytics-card-content">
-                  <p className="analytics-label">Pending Requests</p>
+                  <p className="analytics-label">Pending requests</p>
                   <h3 className="analytics-value">{analytics.pendingRequests || 0}</h3>
                   {analytics.pendingRequests > 0 && (
-                    <p className="analytics-note warning">Requires Admin Review</p>
+                    <p className="analytics-note warning">Requires admin review</p>
                   )}
                 </div>
               </article>
-              <article className="analytics-card gradient-success">
-                <div className="analytics-card-icon">📚</div>
+              <article className="analytics-card">
+                <div className="analytics-card-icon">
+                  <PortalIcon name="books" size={18} />
+                </div>
                 <div className="analytics-card-content">
-                  <p className="analytics-label">Total Resources</p>
+                  <p className="analytics-label">Total resources</p>
                   <h3 className="analytics-value">{analytics.totalResources}</h3>
                   <p className="analytics-note">+{analytics.resourcesThisWeek} this week</p>
                 </div>
               </article>
               <article className="analytics-card">
-                <div className="analytics-card-icon">⚠️</div>
+                <div className="analytics-card-icon">
+                  <PortalIcon name="alert" size={18} />
+                </div>
                 <div className="analytics-card-content">
-                  <p className="analytics-label">Active Reports</p>
+                  <p className="analytics-label">Active reports</p>
                   <h3 className="analytics-value">{analytics.activeReports}</h3>
                   {analytics.activeReports > 0 ? (
-                    <p className="analytics-note danger">Needs Review</p>
+                    <p className="analytics-note danger">Needs review</p>
                   ) : (
                     <p className="analytics-note success">All clear</p>
                   )}
@@ -1132,18 +1141,18 @@ export function AdminPanelPage() {
               <div className="admin-user-card__info">
                 <div className="admin-info-row">
                   <span className="admin-info-row__label">
-                    {user.role === "representative" ? "🏛️ Represented College" 
-                      : user.representativeRequestStatus === "pending" ? "🏛️ Requested College" 
-                      : "🏛️ Assigned College"}
+                    {user.role === "representative" ? "Represented college"
+                      : user.representativeRequestStatus === "pending" ? "Requested college"
+                      : "Assigned college"}
                   </span>
                   <span className="admin-info-row__value">{user.collegeName || "Not assigned"}</span>
                 </div>
                 <div className="admin-info-row">
-                  <span className="admin-info-row__label">🆔 College ID</span>
+                  <span className="admin-info-row__label">College ID</span>
                   <span className="admin-info-row__value">{user.collegeStudentId || "—"}</span>
                 </div>
                 <div className="admin-info-row">
-                  <span className="admin-info-row__label">📧 College Email</span>
+                  <span className="admin-info-row__label">College email</span>
                   <span className="admin-info-row__value">
                     {user.officialCollegeEmail || "—"}
                     {user.officialCollegeEmail ? (
@@ -1154,11 +1163,12 @@ export function AdminPanelPage() {
                   </span>
                 </div>
                 <div className="admin-info-row">
-                  <span className="admin-info-row__label">📄 Proof</span>
+                  <span className="admin-info-row__label">Proof</span>
                   <span className="admin-info-row__value">
                     {user.studentProofUrl ? (
-                      <a className="admin-proof-link" href={buildAuthorizedApiUrl(user.studentProofUrl)} rel="noreferrer" target="_blank">
-                        📎 {user.studentProofOriginalName || "View document"}
+                      <a className="admin-proof-link" href={buildAuthorizedApiUrl(user.studentProofUrl)} rel="noreferrer" target="_blank" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                        <PortalIcon name="file" size={14} />
+                        <span>{user.studentProofOriginalName || "View document"}</span>
                       </a>
                     ) : (
                       <span className="muted">Not uploaded</span>
@@ -1201,21 +1211,21 @@ export function AdminPanelPage() {
                       {user.representativeRequestStatus === "pending" ? (
                         <>
                           <button className="action-button approve" onClick={() => handleUpdateUser(user.id, { role: "representative", representativeRequestStatus: "approved" })} type="button">
-                            ✓ Approve Rep
+                            Approve Rep
                           </button>
                           <button className="action-button reject" onClick={() => handleUpdateUser(user.id, { role: "student", representativeRequestStatus: "rejected" })} type="button">
-                            ✕ Reject Rep
+                            Reject Rep
                           </button>
                         </>
                       ) : null}
                       {user.role === "student" && user.studentVerificationStatus !== "verified" ? (
                         <button className="action-button approve" onClick={() => handleUpdateUser(user.id, { studentVerificationStatus: "verified" })} type="button">
-                          ✓ Verify Student
+                          Verify Student
                         </button>
                       ) : null}
                       {user.role === "student" && user.studentVerificationStatus !== "rejected" ? (
                         <button className="action-button reject" onClick={() => handleUpdateUser(user.id, { studentVerificationStatus: "rejected" })} type="button">
-                          ✕ Reject Student
+                          Reject Student
                         </button>
                       ) : null}
                     </div>

@@ -15,23 +15,24 @@ import {
   Line
 } from "recharts";
 
-const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#3b82f6", "#ef4444", "#14b8a6"];
+const COLORS = ["#2563eb", "#16a34a", "#d97706", "#0284c7", "#525252", "#dc2626"];
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
       <div className="custom-tooltip" style={{
-        background: "var(--color-bg-secondary, #1e293b)",
-        border: "1px solid var(--color-border, #334155)",
-        padding: "10px",
+        background: "var(--glass-bg)",
+        border: "1px solid var(--glass-border-strong)",
+        padding: "10px 12px",
         borderRadius: "8px",
-        color: "var(--color-text-primary, #f8fafc)",
-        fontSize: "0.85rem",
+        color: "var(--glass-text-primary)",
+        fontSize: "0.8125rem",
+        boxShadow: "var(--glass-shadow-md)",
         zIndex: 1000
       }}>
-        <p className="label" style={{ fontWeight: "var(--fw-head)", marginBottom: "4px" }}>{label || payload[0].name}</p>
+        <p className="label" style={{ fontWeight: 600, marginBottom: "4px" }}>{label || payload[0].name}</p>
         {payload.map((entry, index) => (
-          <p key={`item-${index}`} style={{ color: entry.color || entry.fill, margin: 0 }}>
+          <p key={`item-${index}`} style={{ color: entry.color || entry.fill, margin: 0, fontVariantNumeric: "tabular-nums" }}>
             {`${entry.name}: ${entry.value}`}
           </p>
         ))}
@@ -142,28 +143,28 @@ export const CustomLineChart = React.memo(function CustomLineChart({ data, xAxis
 export const ChartCard = React.memo(function ChartCard({ title, subtitle, children, icon }) {
   return (
     <div className="section-card" style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: "380px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
         {icon && (
-          <div style={{ 
-            width: "40px", 
-            height: "40px", 
-            borderRadius: "10px", 
-            background: "rgba(99, 102, 241, 0.1)", 
-            color: "#6366f1",
+          <div style={{
+            width: "36px",
+            height: "36px",
+            borderRadius: "8px",
+            background: "var(--glass-bg-hover)",
+            border: "1px solid var(--glass-border)",
+            color: "var(--glass-text-secondary)",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            fontSize: "1.2rem"
+            justifyContent: "center"
           }}>
             {icon}
           </div>
         )}
         <div>
-          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "var(--fw-head)", color: "var(--color-text-primary, #f8fafc)" }}>
+          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 600, color: "var(--glass-text-primary)" }}>
             {title}
           </h3>
           {subtitle && (
-            <p style={{ margin: "4px 0 0 0", fontSize: "0.85rem", color: "var(--color-text-muted, #94a3b8)" }}>
+            <p style={{ margin: "4px 0 0 0", fontSize: "0.8125rem", color: "var(--glass-text-muted)" }}>
               {subtitle}
             </p>
           )}

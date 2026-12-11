@@ -3,6 +3,7 @@ import { SectionCard } from "../components/SectionCard";
 import { SkeletonCard } from "../components/LoadingStates";
 import { SearchInput } from "../components/SearchInput";
 import { HighlightText } from "../components/HighlightText";
+import { PortalIcon } from "../components/PortalIcons";
 import { useDebounce } from "../hooks/useDebounce";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
@@ -67,19 +68,22 @@ export function StudentPanelPage() {
   const stats = useMemo(
     () => [
       {
-        label: "Approved Colleges",
+        label: "Approved colleges",
         value: new Set(courses.map((item) => item.collegeName)).size,
-        note: "Student-visible institutions"
+        note: "Student-visible institutions",
+        icon: "building"
       },
       {
-        label: "Course Entries",
+        label: "Course entries",
         value: courses.length,
-        note: "Approved academic listings"
+        note: "Approved academic listings",
+        icon: "books"
       },
       {
-        label: "Longest Program",
+        label: "Longest program",
         value: courses.length ? `${Math.max(...courses.map((item) => item.semesterCount))} semesters` : "0",
-        note: "Useful for planning"
+        note: "Useful for planning",
+        icon: "clock"
       }
     ],
     [courses]
@@ -88,11 +92,25 @@ export function StudentPanelPage() {
   return (
     <div className="page-stack">
       {(!user?.collegeName || user?.studentVerificationStatus === "pending") && (
-        <div className="status-banner warning" style={{ marginBottom: "1.5rem", padding: "1rem", borderRadius: "8px", background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.2)" }}>
-          <p style={{ color: "var(--color-amber-500-adaptive, #d97706)", fontWeight: "var(--fw-head)", margin: 0 }}>
-            ⚠️ {!user?.collegeName 
-              ? <span>Action Required: Please go to <Link to="/account" style={{ color: "inherit", textDecoration: "underline" }}>Account Settings</Link> to submit your college details and unlock your dashboard.</span>
-              : "Your college verification is currently pending admin approval. Some features may be restricted."
+        <div
+          className="status-banner warning"
+          style={{
+            marginBottom: "20px",
+            padding: "14px 16px",
+            borderRadius: "10px",
+            background: "rgba(217, 119, 6, 0.08)",
+            border: "1px solid rgba(217, 119, 6, 0.24)",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            color: "#d97706"
+          }}
+        >
+          <PortalIcon name="alert" size={16} />
+          <p style={{ fontWeight: 500, fontSize: "0.875rem", margin: 0 }}>
+            {!user?.collegeName
+              ? <span>Action required: go to <Link to="/account" style={{ color: "inherit", textDecoration: "underline" }}>Account Settings</Link> to submit your college details and unlock your dashboard.</span>
+              : "Your college verification is pending admin approval. Some features may be restricted."
             }
           </p>
         </div>
@@ -101,8 +119,8 @@ export function StudentPanelPage() {
         <div className="overview-hero-main">
           <div className="overview-hero-header">
             <span className="overview-eyebrow-chip">
-              <span>🎓</span>
-              <span>Student Panel</span>
+              <PortalIcon name="books" size={14} />
+              <span>Student panel</span>
             </span>
             <h1 className="overview-hero-title">
               {user?.collegeName ? `${user.collegeName} Hub` : "Student Dashboard"}
@@ -115,32 +133,18 @@ export function StudentPanelPage() {
           {error ? <p className="auth-error">{error}</p> : null}
 
           <div className="overview-stat-strip">
-            {stats.map((item, index) => {
-              const statIcons = ["🏫", "📚", "⏳"];
-              const statColors = ["#6366f1", "#10b981", "#f59e0b"];
-              const statGradients = [
-                "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.03))",
-                "linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.03))",
-                "linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.03))",
-              ];
-              return (
-                <article
-                  className="overview-stat-tile"
-                  key={item.label}
-                  style={{ background: statGradients[index], borderColor: `${statColors[index]}30` }}
-                >
-                  <div className="stat-tile-accent" style={{ background: statColors[index] }} />
-                  <div className="stat-tile-header">
-                    <span className="stat-tile-icon" style={{ background: `${statColors[index]}20`, color: statColors[index] }}>
-                      {statIcons[index]}
-                    </span>
-                    <p className="overview-stat-label">{item.label}</p>
-                  </div>
-                  <h2 className="stat-tile-value" style={{ color: statColors[index] }}>{item.value}</h2>
-                  <p className="stat-tile-note">{item.note}</p>
-                </article>
-              );
-            })}
+            {stats.map((item) => (
+              <article className="overview-stat-tile" key={item.label}>
+                <div className="stat-tile-header">
+                  <span className="stat-tile-icon">
+                    <PortalIcon name={item.icon} size={16} />
+                  </span>
+                  <p className="overview-stat-label">{item.label}</p>
+                </div>
+                <h2 className="stat-tile-value">{item.value}</h2>
+                <p className="stat-tile-note">{item.note}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -155,7 +159,7 @@ export function StudentPanelPage() {
             onChange={(event) => setSearch(event.target.value)}
             onClear={() => setSearch("")}
             isPending={search !== debouncedSearch}
-            placeholder="Search college, course, or representative..."
+            placeholder="Search college or course"
           />
           <select
             id="sortBy"
@@ -173,9 +177,9 @@ export function StudentPanelPage() {
         {loading ? <SkeletonCard count={3} /> : null}
         {!loading && filteredCourses.length === 0 ? (
           debouncedSearch ? (
-            <div className="search-empty-state" style={{ padding: "2rem", textAlign: "center", background: "rgba(255,255,255,0.02)", borderRadius: "8px", border: "1px dashed rgba(255,255,255,0.1)" }}>
-              <p className="muted" style={{ marginBottom: "0.5rem" }}>No results found for "{debouncedSearch}"</p>
-              <p style={{ fontSize: "0.875rem", color: "var(--color-slate-400-adaptive)" }}>Check for typos or try searching by a different term.</p>
+            <div className="search-empty-state" style={{ padding: "32px", textAlign: "center", background: "var(--glass-bg-subtle)", borderRadius: "10px", border: "1px dashed var(--glass-border-strong)" }}>
+              <p className="muted" style={{ marginBottom: "8px" }}>No results found for "{debouncedSearch}"</p>
+              <p style={{ fontSize: "0.875rem", color: "var(--glass-text-muted)", margin: 0 }}>Check for typos or try searching by a different term.</p>
             </div>
           ) : (
             <p className="muted">No approved college-course data available yet.</p>
