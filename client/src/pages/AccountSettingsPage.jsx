@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useAuth } from "../auth/AuthContext";
 import { apiClient, buildAuthorizedApiUrl } from "../lib/apiClient";
 import { requestDeletePassword } from "../lib/deleteWithPassword";
@@ -520,17 +521,17 @@ export function AccountSettingsPage() {
             </div>
             <div className="account-hero-info">
               <span className="overview-eyebrow-chip" style={{ marginBottom: "8px" }}>
-                <span>⚙️</span>
-                <span>Settings Center</span>
+                <PortalIcon name="settings" size={14} />
+                <span>Settings center</span>
               </span>
-              <h1 className="overview-hero-title" style={{ fontSize: "clamp(1.3rem, 2.5vw, 1.9rem)", marginBottom: "6px" }}>
+              <h1 className="overview-hero-title" style={{ fontSize: "clamp(1.3rem, 2.5vw, 1.85rem)", marginBottom: "6px" }}>
                 {user?.fullName || "Campus user"}
               </h1>
               <div className="account-hero-meta">
                 <span className="account-role-badge">{user?.role || "user"}</span>
-                <span className="muted" style={{ fontSize: "0.88rem" }}>{user?.email || "No email"}</span>
+                <span className="muted" style={{ fontSize: "0.875rem" }}>{user?.email || "No email"}</span>
                 {user?.collegeName && (
-                  <span className="muted" style={{ fontSize: "0.88rem" }}>• {user.collegeName}</span>
+                  <span className="muted" style={{ fontSize: "0.875rem" }}>• {user.collegeName}</span>
                 )}
               </div>
             </div>
@@ -555,36 +556,33 @@ export function AccountSettingsPage() {
       {activeTab === "general" ? (
         <SectionCard
           title="General Settings"
-          description="Update your profile identity and see your account-level summary."
+          description="Update your profile identity and review your account summary."
         >
-          <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", marginBottom: "24px" }}>
+          <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(168px, 1fr))", marginBottom: "24px" }}>
             {[
-              { label: "Role", value: user?.role || "Not assigned", icon: "🎭", color: "#6366f1" },
-              { label: "Account Status", value: user?.status || "active", icon: "✅", color: "#10b981" },
-              { label: "Assigned College", value: user?.collegeName || "Not assigned", icon: "🏫", color: "#f59e0b" },
-              { label: "College ID", value: user?.collegeStudentId || "Not submitted", icon: "🪪", color: "#3b82f6" },
-              { label: "Verification", value: user?.studentVerificationStatus || "none", icon: "🔍", color: "#8b5cf6" },
-              { label: "Official Email", value: user?.officialCollegeEmail ? (user?.officialCollegeEmailVerified ? "Verified ✓" : "Unverified") : "Not added", icon: "📧", color: "#ec4899" },
-              { label: "Avatar Mode", value: profileForm.avatarUrl ? "External URL" : "Initials", icon: "🖼️", color: "#14b8a6" },
+              { label: "Role", value: user?.role || "Not assigned", icon: "user" },
+              { label: "Account status", value: user?.status || "active", icon: "check-circle" },
+              { label: "Assigned college", value: user?.collegeName || "Not assigned", icon: "building" },
+              { label: "College ID", value: user?.collegeStudentId || "Not submitted", icon: "id-card" },
+              { label: "Verification", value: user?.studentVerificationStatus || "none", icon: "search" },
+              { label: "Official email", value: user?.officialCollegeEmail ? (user?.officialCollegeEmailVerified ? "Verified" : "Unverified") : "Not added", icon: "mail" },
+              { label: "Avatar mode", value: profileForm.avatarUrl ? "External URL" : "Initials", icon: "image" },
             ].map((item) => (
               <article
                 className="overview-stat-tile"
                 key={item.label}
                 style={{
-                  background: `linear-gradient(135deg, ${item.color}18, ${item.color}04)`,
-                  borderColor: `${item.color}30`,
                   minHeight: "unset",
-                  padding: "14px 16px"
+                  padding: "16px"
                 }}
               >
-                <div className="stat-tile-accent" style={{ background: item.color }} />
-                <div className="stat-tile-header" style={{ marginBottom: "6px" }}>
-                  <span className="stat-tile-icon" style={{ background: `${item.color}20`, color: item.color, fontSize: "0.9rem", width: "28px", height: "28px" }}>
-                    {item.icon}
+                <div className="stat-tile-header" style={{ marginBottom: "8px" }}>
+                  <span className="stat-tile-icon" style={{ width: "28px", height: "28px" }}>
+                    <PortalIcon name={item.icon} size={15} />
                   </span>
-                  <p className="overview-stat-label" style={{ fontSize: "0.68rem" }}>{item.label}</p>
+                  <p className="overview-stat-label">{item.label}</p>
                 </div>
-                <p className="stat-tile-note" style={{ fontWeight: 600, fontSize: "0.85rem", opacity: 1, color: item.color }}>{item.value}</p>
+                <p className="stat-tile-note" style={{ fontWeight: 500, fontSize: "0.875rem", color: "var(--glass-text-primary)", margin: 0 }}>{item.value}</p>
               </article>
             ))}
           </div>
@@ -635,7 +633,7 @@ export function AccountSettingsPage() {
               <form className="panel-form" onSubmit={handleStudentVerificationSubmit}>
                 <div className="panel-form-grid">
                   <label className="auth-field">
-                    <span>College Name <span style={{ color: "red" }}>*</span></span>
+                    <span>College Name <span style={{ color: "var(--btn-danger-text)" }}>*</span></span>
                     <div ref={collegeDropdownRef} style={{ position: "relative", zIndex: 50 }}>
                       {studentVerificationForm.collegeName && !showCollegeDropdown ? (
                         <div style={{
@@ -647,10 +645,10 @@ export function AccountSettingsPage() {
                           border: "1px solid var(--glass-border)",
                           borderRadius: "8px",
                           fontSize: "0.9rem",
-                          color: "var(--text-primary)"
+                          color: "var(--glass-text-primary)"
                         }}>
                           <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                            <span style={{ fontSize: "1rem" }}>🏛️</span>
+                            <PortalIcon name="building" size={16} />
                             {studentVerificationForm.collegeName}
                           </span>
                           <button
@@ -663,9 +661,9 @@ export function AccountSettingsPage() {
                             style={{
                               background: "none",
                               border: "none",
-                              color: "var(--color-slate-400-adaptive)",
+                              color: "var(--glass-text-secondary)",
                               cursor: "pointer",
-                              fontSize: "0.8rem",
+                              fontSize: "0.8125rem",
                               textDecoration: "underline"
                             }}
                           >
@@ -681,7 +679,7 @@ export function AccountSettingsPage() {
                               type="text"
                               value={studentVerificationForm.collegeName}
                               onChange={(e) => setStudentVerificationForm(c => ({...c, collegeName: e.target.value}))}
-                              placeholder="Type your college name..."
+                              placeholder="Enter college name"
                               required
                             />
                             <button
@@ -690,7 +688,7 @@ export function AccountSettingsPage() {
                                 setIsCustomCollege(false);
                                 setStudentVerificationForm(c => ({...c, collegeName: "", requestRepresentative: false}));
                               }}
-                              style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--color-slate-400-adaptive)", fontSize: "0.85rem", textDecoration: "underline" }}
+                              style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--glass-text-secondary)", fontSize: "0.85rem", textDecoration: "underline" }}
                             >
                               Cancel
                             </button>
@@ -712,29 +710,31 @@ export function AccountSettingsPage() {
                               }}
                               onFocus={() => setShowCollegeDropdown(true)}
                               onKeyDown={handleCollegeKeyDown}
-                              placeholder="🔍 Search your college..."
+                              placeholder="Search colleges"
                               autoComplete="off"
                               style={{ paddingRight: "40px" }}
                             />
                             {collegeSearchQuery && (
                               <button
                                 type="button"
+                                aria-label="Clear search"
                                 onClick={() => { setCollegeSearchQuery(""); collegeInputRef.current?.focus(); }}
                                 style={{
                                   position: "absolute",
-                                  right: "10px",
+                                  right: "8px",
                                   top: "50%",
                                   transform: "translateY(-50%)",
                                   background: "none",
                                   border: "none",
                                   cursor: "pointer",
-                                  color: "var(--color-slate-400-adaptive)",
-                                  fontSize: "1rem",
-                                  lineHeight: 1,
+                                  color: "var(--glass-text-muted)",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
                                   padding: "4px"
                                 }}
                               >
-                                ✕
+                                <PortalIcon name="x" size={14} />
                               </button>
                             )}
                           </div>
@@ -746,12 +746,10 @@ export function AccountSettingsPage() {
                               right: 0,
                               maxHeight: "220px",
                               overflowY: "auto",
-                              background: "var(--glass-bg, #ffffff)",
-                              backdropFilter: "blur(16px)",
-                              WebkitBackdropFilter: "blur(16px)",
+                              background: "var(--glass-bg)",
                               border: "1px solid var(--glass-border)",
-                              borderRadius: "0 0 10px 10px",
-                              boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+                              borderRadius: "0 0 8px 8px",
+                              boxShadow: "var(--glass-shadow-lg)",
                               zIndex: 50
                             }}>
                               {filteredColleges.length > 0 ? (
@@ -762,30 +760,32 @@ export function AccountSettingsPage() {
                                     onClick={() => handleCollegeSelect(college.name)}
                                     onMouseEnter={() => setHighlightedCollegeIndex(index)}
                                     style={{
-                                      display: "block",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "8px",
                                       width: "100%",
                                       textAlign: "left",
                                       padding: "10px 14px",
                                       border: "none",
                                       background: index === highlightedCollegeIndex
-                                        ? "rgba(59, 130, 246, 0.15)"
+                                        ? "var(--glass-bg-hover)"
                                         : "transparent",
-                                      color: "var(--color-text-main, inherit)",
+                                      color: "var(--glass-text-primary)",
                                       fontSize: "0.875rem",
                                       cursor: "pointer",
                                       borderBottom: "1px solid var(--glass-border)",
-                                      transition: "background 0.15s"
+                                      transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                                     }}
                                   >
-                                    <span style={{ marginRight: "8px" }}>🏛️</span>
-                                    {college.name}
+                                    <PortalIcon name="building" size={15} />
+                                    <span>{college.name}</span>
                                   </button>
                                 ))
                               ) : (
-                                <div style={{ padding: "14px", textAlign: "center", color: "var(--color-slate-400-adaptive)", fontSize: "0.85rem" }}>
+                                <div style={{ padding: "14px", textAlign: "center", color: "var(--glass-text-secondary)", fontSize: "0.85rem" }}>
                                   {collegeSearchQuery
-                                    ? <><p style={{ margin: "0 0 6px" }}>No colleges found for "{collegeSearchQuery}"</p><p className="muted" style={{ margin: 0, fontSize: "0.8rem" }}>Add it manually by clicking below.</p></>
-                                    : "Type to search colleges..."
+                                    ? <><p style={{ margin: "0 0 4px" }}>No colleges found for "{collegeSearchQuery}"</p><p className="muted" style={{ margin: 0, fontSize: "0.8rem" }}>Add it manually below.</p></>
+                                    : "Type to search colleges"
                                   }
                                 </div>
                               )}
@@ -797,9 +797,9 @@ export function AccountSettingsPage() {
                                     setStudentVerificationForm(c => ({ ...c, collegeName: collegeSearchQuery }));
                                     setShowCollegeDropdown(false);
                                   }}
-                                  style={{ width: "100%", padding: "8px", background: "rgba(59, 130, 246, 0.1)", border: "1px dashed var(--color-primary, #3b82f6)", color: "var(--color-primary, #3b82f6)", borderRadius: "6px", cursor: "pointer", fontSize: "0.85rem", textAlign: "center", transition: "all 0.2s" }}
+                                  style={{ width: "100%", padding: "8px", background: "var(--btn-secondary-bg)", border: "1px solid var(--glass-border-strong)", color: "var(--glass-text-primary)", borderRadius: "8px", cursor: "pointer", fontSize: "0.85rem", textAlign: "center", fontWeight: 500 }}
                                 >
-                                  + My college is not listed
+                                  My college is not listed
                                 </button>
                               </div>
                             </div>
@@ -881,7 +881,7 @@ export function AccountSettingsPage() {
               <p className="muted">
                 Upload a college ID card, bonafide certificate, fee receipt, or admission proof. PDF and image files are supported.
               </p>
-                <button className="action-button approve" disabled={verificationSubmitLoading} type="submit" style={{ width: "100%", padding: "14px", borderRadius: "14px", marginTop: "10px" }}>
+                <button className="action-button approve" disabled={verificationSubmitLoading} type="submit" style={{ width: "100%", padding: "12px 16px", borderRadius: "8px", marginTop: "12px" }}>
                   {verificationSubmitLoading
                     ? "Submitting..."
                     : user?.studentVerificationStatus === "pending"
@@ -985,59 +985,52 @@ export function AccountSettingsPage() {
 
       {activeTab === "notifications" ? (
         <SectionCard
-          title="Notification Bar"
-          description="Choose what kind of reminders and update alerts you want to keep active."
+          title="Notifications"
+          description="Choose which reminders and alerts stay active for your account."
         >
-          <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "16px" }}>
+          <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
             {[
               {
                 key: "emailAnnouncements",
-                title: "Email Announcements",
-                note: "Receive important platform announcements in email.",
-                icon: "📧",
-                color: "#6366f1"
+                title: "Email announcements",
+                note: "Receive important platform announcements by email.",
+                icon: "mail"
               },
               {
                 key: "noticeAlerts",
-                title: "Notice Alerts",
+                title: "Notice alerts",
                 note: "Get notified when your selected college publishes a notice.",
-                icon: "🔔",
-                color: "#f59e0b"
+                icon: "bell"
               },
               {
                 key: "quizReminders",
-                title: "Quiz Reminders",
+                title: "Quiz reminders",
                 note: "Receive reminders for representative-published quiz updates.",
-                icon: "📝",
-                color: "#10b981"
+                icon: "file-text"
               },
               {
                 key: "darkModePreferred",
-                title: "Theme Preference Sync",
+                title: "Theme preference sync",
                 note: "Remember your preferred account view styling locally.",
-                icon: "🎨",
-                color: "#ec4899"
+                icon: "palette"
               }
             ].map((item) => (
-              <article 
-                className="overview-stat-tile" 
+              <article
+                className="overview-stat-tile"
                 key={item.key}
                 style={{
-                  background: `linear-gradient(135deg, ${item.color}12, ${item.color}03)`,
-                  borderColor: `${item.color}25`,
                   display: "flex",
                   flexDirection: "column",
                   minHeight: "160px"
                 }}
               >
-                <div className="stat-tile-accent" style={{ background: item.color }} />
                 <div className="stat-tile-header" style={{ marginBottom: "12px" }}>
-                  <span className="stat-tile-icon" style={{ background: `${item.color}20`, color: item.color, fontSize: "1.1rem" }}>
-                    {item.icon}
+                  <span className="stat-tile-icon">
+                    <PortalIcon name={item.icon} size={16} />
                   </span>
-                  <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>{item.title}</p>
+                  <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--glass-text-primary)" }}>{item.title}</p>
                 </div>
-                <p className="stat-tile-note" style={{ flexGrow: 1, fontSize: "0.85rem", marginBottom: "16px", color: "var(--color-slate-400-adaptive)", lineHeight: 1.5 }}>
+                <p className="stat-tile-note" style={{ flexGrow: 1, fontSize: "0.85rem", marginBottom: "16px", color: "var(--glass-text-secondary)", lineHeight: 1.5 }}>
                   {item.note}
                 </p>
                 <div style={{ marginTop: "auto" }}>
@@ -1046,17 +1039,14 @@ export function AccountSettingsPage() {
                     disabled={settingsLoading || preferencesSaving}
                     onClick={() => togglePreference(item.key)}
                     type="button"
-                    style={{ 
-                      width: "100%", 
-                      margin: 0, 
-                      padding: "10px", 
-                      fontSize: "0.85rem",
-                      background: preferences[item.key] ? `${item.color}20` : undefined,
-                      color: preferences[item.key] ? item.color : undefined,
-                      borderColor: preferences[item.key] ? `${item.color}40` : undefined
+                    style={{
+                      width: "100%",
+                      margin: 0,
+                      padding: "8px 12px",
+                      fontSize: "0.85rem"
                     }}
                   >
-                    {preferencesSaving ? "Saving..." : preferences[item.key] ? "✓ Enabled" : "Disabled"}
+                    {preferencesSaving ? "Saving..." : preferences[item.key] ? "Enabled" : "Disabled"}
                   </button>
                 </div>
               </article>
@@ -1071,13 +1061,14 @@ export function AccountSettingsPage() {
           description="Review your AI activity and history visibility preference from one place."
         >
           <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px", marginBottom: "20px" }}>
-            <article className="overview-stat-tile" style={{ background: "linear-gradient(135deg, #10b98112, #10b98103)", borderColor: "#10b98125" }}>
-              <div className="stat-tile-accent" style={{ background: "#10b981" }} />
+            <article className="overview-stat-tile">
               <div className="stat-tile-header">
-                <span className="stat-tile-icon" style={{ background: "#10b98120", color: "#10b981", fontSize: "1.1rem" }}>👁️</span>
-                <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>AI History Visibility</p>
+                <span className="stat-tile-icon">
+                  <PortalIcon name="eye" size={16} />
+                </span>
+                <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--glass-text-primary)" }}>AI history visibility</p>
               </div>
-              <p className="stat-tile-note" style={{ color: "var(--color-slate-400-adaptive)", fontWeight: "500", fontSize: "0.9rem", marginTop: "8px" }}>
+              <p className="stat-tile-note" style={{ color: "var(--glass-text-secondary)", fontWeight: 500, fontSize: "0.875rem", marginTop: "8px" }}>
                 {preferences.aiHistoryVisible ? "Visible in your account" : "Hidden in your account view"}
               </p>
               <div style={{ marginTop: "16px" }}>
@@ -1085,24 +1076,25 @@ export function AccountSettingsPage() {
                   className={preferences.aiHistoryVisible ? "action-button approve" : "action-button neutral"}
                   onClick={() => togglePreference("aiHistoryVisible")}
                   type="button"
-                  style={{ width: "100%", padding: "8px", margin: 0, fontSize: "0.85rem", background: preferences.aiHistoryVisible ? "#10b98120" : undefined, color: preferences.aiHistoryVisible ? "#10b981" : undefined, borderColor: preferences.aiHistoryVisible ? "#10b98140" : undefined }}
+                  style={{ width: "100%", padding: "8px 12px", margin: 0, fontSize: "0.85rem" }}
                 >
-                  {preferences.aiHistoryVisible ? "✓ Visibility Enabled" : "Visibility Disabled"}
+                  {preferences.aiHistoryVisible ? "Visibility enabled" : "Visibility disabled"}
                 </button>
               </div>
             </article>
-            <article className="overview-stat-tile" style={{ background: "linear-gradient(135deg, #3b82f612, #3b82f603)", borderColor: "#3b82f625" }}>
-              <div className="stat-tile-accent" style={{ background: "#3b82f6" }} />
+            <article className="overview-stat-tile">
               <div className="stat-tile-header">
-                <span className="stat-tile-icon" style={{ background: "#3b82f620", color: "#3b82f6", fontSize: "1.1rem" }}>📚</span>
-                <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>Entries Loaded</p>
+                <span className="stat-tile-icon">
+                  <PortalIcon name="books" size={16} />
+                </span>
+                <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--glass-text-primary)" }}>Entries loaded</p>
               </div>
-              <p className="stat-tile-note" style={{ color: "var(--text-primary)", fontWeight: "600", fontSize: "1.5rem", marginTop: "8px" }}>
+              <h2 className="stat-tile-value" style={{ marginTop: "12px" }}>
                 {historyLoading ? "..." : historyItems.length}
-              </p>
+              </h2>
             </article>
           </div>
-          
+
           {preferences.aiHistoryVisible ? (
             <div className="overview-stat-strip" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "16px" }}>
               {historyLoading ? <p className="muted">Loading account history...</p> : null}
@@ -1110,16 +1102,16 @@ export function AccountSettingsPage() {
                 <p className="muted">No AI history found yet for this account.</p>
               ) : null}
               {historyItems.slice(0, 8).map((item) => (
-                <article className="overview-stat-tile" key={item._id} style={{ display: "flex", flexDirection: "column", background: "linear-gradient(135deg, #6366f108, #6366f102)", borderColor: "#6366f115" }}>
-                  <div className="stat-tile-accent" style={{ background: "#6366f1" }} />
-                  <h3 style={{ fontSize: "1.05rem", color: "var(--text-primary)", marginBottom: "8px", fontWeight: "600" }}>{item.question}</h3>
-                  <p className="muted" style={{ fontSize: "0.75rem", marginBottom: "12px", color: "var(--color-slate-500-adaptive)", display: "flex", alignItems: "center", gap: "4px" }}>
-                    <span>🕒</span> {new Date(item.createdAt).toLocaleString()}
+                <article className="overview-stat-tile" key={item._id} style={{ display: "flex", flexDirection: "column" }}>
+                  <h3 style={{ fontSize: "1rem", color: "var(--glass-text-primary)", marginBottom: "8px", fontWeight: 600 }}>{item.question}</h3>
+                  <p className="muted" style={{ fontSize: "0.75rem", marginBottom: "12px", color: "var(--glass-text-muted)", display: "flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                    <PortalIcon name="clock" size={13} />
+                    <span>{new Date(item.createdAt).toLocaleString()}</span>
                   </p>
-                  <p 
-                    className="summary-text" 
+                  <p
+                    className="summary-text"
                     title={expandedHistoryItems[item._id] ? "Click to collapse" : "Click to expand"}
-                    style={{ cursor: "pointer", fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)", flexGrow: 1, lineHeight: 1.5, ...(expandedHistoryItems[item._id] ? { WebkitLineClamp: "unset", display: "block" } : {}) }}
+                    style={{ cursor: "pointer", fontSize: "0.875rem", color: "var(--glass-text-secondary)", flexGrow: 1, lineHeight: 1.5, ...(expandedHistoryItems[item._id] ? { WebkitLineClamp: "unset", display: "block" } : {}) }}
                     onClick={() => toggleExpand(item._id)}
                   >
                     {item.answer?.summary || (typeof item.answer === "string" ? item.answer : "No answer saved.")}
@@ -1217,43 +1209,40 @@ export function AccountSettingsPage() {
             {[
               {
                 text: "Share academic content only if it is original, permitted, or properly attributed.",
-                icon: "📝", color: "#3b82f6"
+                icon: "file-text"
               },
               {
                 text: "Do not spam discussions, comments, or doubt threads with repeated promotions.",
-                icon: "🛡️", color: "#f59e0b"
+                icon: "shield"
               },
               {
                 text: "Avoid harassment, impersonation, or posting private personal details of students or faculty.",
-                icon: "🛑", color: "#ef4444"
+                icon: "alert"
               },
               {
-                text: "Upload quizzes, notes, and notices only under the correct college/course context.",
-                icon: "📂", color: "#10b981"
+                text: "Upload quizzes, notes, and notices only under the correct college and course context.",
+                icon: "folder"
               },
               {
                 text: "Report plagiarism, unsafe content, or misuse through admin moderation channels.",
-                icon: "🚩", color: "#8b5cf6"
+                icon: "flag"
               }
             ].map((rule, idx) => (
-              <article 
-                className="overview-stat-tile" 
+              <article
+                className="overview-stat-tile"
                 key={idx}
                 style={{
-                  background: `linear-gradient(135deg, ${rule.color}12, ${rule.color}03)`,
-                  borderColor: `${rule.color}25`,
                   display: "flex",
                   flexDirection: "column"
                 }}
               >
-                <div className="stat-tile-accent" style={{ background: rule.color }} />
                 <div className="stat-tile-header" style={{ marginBottom: "12px" }}>
-                  <span className="stat-tile-icon" style={{ background: `${rule.color}20`, color: rule.color, fontSize: "1.1rem" }}>
-                    {rule.icon}
+                  <span className="stat-tile-icon">
+                    <PortalIcon name={rule.icon} size={16} />
                   </span>
-                  <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--text-primary)" }}>Rule #{idx + 1}</p>
+                  <p className="overview-stat-label" style={{ fontSize: "0.95rem", fontWeight: 600, color: "var(--glass-text-primary)" }}>Rule {idx + 1}</p>
                 </div>
-                <p className="stat-tile-note" style={{ flexGrow: 1, fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)", lineHeight: 1.5 }}>
+                <p className="stat-tile-note" style={{ flexGrow: 1, fontSize: "0.875rem", color: "var(--glass-text-secondary)", lineHeight: 1.5, margin: 0 }}>
                   {rule.text}
                 </p>
               </article>
@@ -1371,9 +1360,12 @@ export function AccountSettingsPage() {
         >
           {user?.twoFactorEnabled ? (
             <div className="two-factor-settings-enabled">
-              <div className="status-banner success" style={{ marginBottom: "1.5rem", padding: "1rem", borderRadius: "8px", background: "rgba(16, 185, 129, 0.1)", border: "1px solid rgba(16, 185, 129, 0.2)" }}>
-                <p style={{ color: "var(--color-emerald-500-adaptive, #059669)", fontWeight: "var(--fw-head)" }}>✓ Two-Factor Authentication is currently Active</p>
-                <p className="muted" style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
+              <div className="surface-success-box" style={{ marginBottom: "20px" }}>
+                <p style={{ color: "#16a34a", fontWeight: 600, display: "flex", alignItems: "center", gap: "8px", margin: 0 }}>
+                  <PortalIcon name="check-circle" size={16} />
+                  <span>Two-factor authentication is active</span>
+                </p>
+                <p className="muted" style={{ fontSize: "0.875rem", marginTop: "4px", marginBottom: 0 }}>
                   Your account requires a code from your authenticator app when logging in.
                 </p>
               </div>
@@ -1392,8 +1384,8 @@ export function AccountSettingsPage() {
                       value={disablePassword}
                     />
                   </label>
-                  <div className="button-group" style={{ display: "flex", gap: "1rem" }}>
-                    <button className="auth-submit danger" disabled={disableLoading} type="submit" style={{ background: "#ef4444" }}>
+                  <div className="button-group" style={{ display: "flex", gap: "12px" }}>
+                    <button className="action-button reject" disabled={disableLoading} type="submit">
                       {disableLoading ? "Disabling..." : "Confirm Disable"}
                     </button>
                     <button
@@ -1410,10 +1402,9 @@ export function AccountSettingsPage() {
                 </form>
               ) : (
                 <button
-                  className="auth-submit danger"
+                  className="action-button reject"
                   onClick={() => setShowDisableForm(true)}
                   type="button"
-                  style={{ background: "#ef4444" }}
                 >
                   Disable Two-Factor Authentication
                 </button>
@@ -1432,21 +1423,21 @@ export function AccountSettingsPage() {
                 </button>
               ) : (
                 <div className="two-factor-setup-flow">
-                  <p className="muted" style={{ marginBottom: "1.5rem" }}>
+                  <p className="muted" style={{ marginBottom: "20px" }}>
                     Scan the QR code below using your authenticator app (Google Authenticator, Authy, Microsoft Authenticator, etc.) to set up 2FA.
                   </p>
-                  
-                  <div className="qr-container" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem", padding: "1.5rem", borderRadius: "12px", background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", maxWidth: "300px", margin: "0 auto 1.5rem auto" }}>
+
+                  <div className="surface-inset-box" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "24px", maxWidth: "320px", margin: "0 auto 24px auto" }}>
                     <img
                       alt="2FA QR Code"
                       src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(setupData.otpauthUrl)}`}
-                      style={{ borderRadius: "8px", background: "white", padding: "8px" }}
+                      style={{ borderRadius: "8px", background: "#ffffff", padding: "8px", border: "1px solid var(--glass-border)" }}
                       width="200"
                       height="200"
                     />
                     <div style={{ textAlign: "center" }}>
-                      <p className="muted" style={{ fontSize: "0.75rem" }}>Can't scan the code? Enter this key manually:</p>
-                      <code style={{ background: "rgba(0, 0, 0, 0.2)", padding: "0.25rem 0.5rem", borderRadius: "4px", fontSize: "0.875rem", color: "#f59e0b", letterSpacing: "1px", wordBreak: "break-all" }}>{setupData.secret}</code>
+                      <p className="muted" style={{ fontSize: "0.75rem", margin: "0 0 6px" }}>Enter this key manually if needed:</p>
+                      <code style={{ background: "var(--glass-bg-hover)", border: "1px solid var(--glass-border)", padding: "4px 8px", borderRadius: "6px", fontSize: "0.875rem", color: "var(--glass-text-primary)", wordBreak: "break-all" }}>{setupData.secret}</code>
                     </div>
                   </div>
 
@@ -1465,7 +1456,7 @@ export function AccountSettingsPage() {
                         value={setupCode}
                       />
                     </label>
-                    <div className="button-group" style={{ display: "flex", gap: "1rem" }}>
+                    <div className="button-group" style={{ display: "flex", gap: "12px" }}>
                       <button className="auth-submit" disabled={setupLoading} type="submit">
                         {setupLoading ? "Enabling..." : "Verify & Enable"}
                       </button>
@@ -1491,17 +1482,17 @@ export function AccountSettingsPage() {
           title="Data Deletion"
           description="Request to have all your personal data permanently removed from our platform. This action is irreversible."
         >
-          <div style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "8px", padding: "1.5rem" }}>
-            <h3 style={{ color: "#ef4444", fontSize: "1rem", margin: "0 0 0.5rem 0" }}>Right to be Forgotten</h3>
-            <p style={{ color: "var(--color-red-400-adaptive, #ef4444)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
-              In compliance with data protection laws, you can request full deletion of your account and associated personal data. 
+          <div className="surface-danger-box" style={{ padding: "20px" }}>
+            <h3 style={{ color: "var(--btn-danger-text)", fontSize: "1rem", margin: "0 0 8px 0" }}>Right to be forgotten</h3>
+            <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: "0 0 20px 0", lineHeight: 1.5 }}>
+              In compliance with data protection laws, you can request full deletion of your account and associated personal data.
               Once processed, you will lose access to all your notes, lectures, and academic records.
             </p>
             <button
+              className="action-button reject"
               onClick={() => {
                 const conf = window.confirm("Are you sure you want to request data deletion? This will send a request to the admin.");
                 if (conf) {
-                  // Reusing the delete with password modal to enforce security
                   const pwd = requestDeletePassword("your account and all associated data");
                   if (pwd) {
                     apiClient.post("/auth/contact-admin", {
@@ -1513,16 +1504,6 @@ export function AccountSettingsPage() {
                     .catch(() => alert("Failed to submit request. Please try again or contact support."));
                   }
                 }
-              }}
-              style={{
-                background: "#ef4444",
-                color: "white",
-                border: "none",
-                padding: "0.5rem 1rem",
-                borderRadius: "6px",
-                fontWeight: "var(--fw-head)",
-                cursor: "pointer",
-                fontSize: "0.875rem"
               }}
               type="button"
             >
@@ -1538,32 +1519,25 @@ export function AccountSettingsPage() {
           title="Billing & Subscriptions"
           description="Manage your payment methods, view invoices, and cancel your active subscriptions."
         >
-          <div style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid rgba(255, 255, 255, 0.05)", borderRadius: "8px", padding: "1.5rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+          <div className="surface-inset-box" style={{ padding: "20px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
               <div>
-                <h3 style={{ margin: "0 0 0.25rem 0", fontSize: "1rem", color: "#f8fafc" }}>Current Plan: Free Tier</h3>
-                <p style={{ margin: 0, color: "var(--color-slate-400-adaptive)", fontSize: "0.875rem" }}>You do not have any active paid subscriptions.</p>
+                <h3 style={{ margin: "0 0 4px 0", fontSize: "1rem", color: "var(--glass-text-primary)" }}>Current Plan: Free Tier</h3>
+                <p style={{ margin: 0, color: "var(--glass-text-secondary)", fontSize: "0.875rem" }}>You do not have any active paid subscriptions.</p>
               </div>
               <button
+                className="action-button neutral"
                 disabled
-                style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  color: "rgba(255, 255, 255, 0.3)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  padding: "0.5rem 1rem",
-                  borderRadius: "6px",
-                  fontWeight: "var(--fw-sub)",
-                  cursor: "not-allowed",
-                  fontSize: "0.875rem"
-                }}
+                style={{ cursor: "not-allowed", opacity: 0.6 }}
                 title="No active subscription to cancel"
+                type="button"
               >
                 Cancel Subscription
               </button>
             </div>
-            <div style={{ marginTop: "1.5rem", borderTop: "1px solid rgba(255, 255, 255, 0.05)", paddingTop: "1rem" }}>
-              <p style={{ color: "var(--color-slate-400-adaptive)", fontSize: "0.875rem", margin: 0 }}>
-                When you subscribe to a paid plan in the future, you will be able to manage your billing cycle and cancel easily from this panel with one click.
+            <div style={{ marginTop: "20px", borderTop: "1px solid var(--glass-border)", paddingTop: "16px" }}>
+              <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>
+                When you subscribe to a paid plan in the future, you will be able to manage your billing cycle and cancel from this panel.
               </p>
             </div>
           </div>

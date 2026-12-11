@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import { useCollege } from "../college/CollegeContext";
 import { SectionCard } from "../components/SectionCard";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { PortalIcon } from "../components/PortalIcons";
 import {
   getBranchById,
   getProgramById,
@@ -168,7 +169,9 @@ function ResourcePreview({ resource, onAccessAttempt }) {
     return (
       <div className="locked-preview-card" onClick={onAccessAttempt}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-          <div className="locked-preview-icon" style={{ fontSize: '1.5rem', margin: 0 }}>🔒</div>
+          <div className="locked-preview-icon">
+            <PortalIcon name="lock" size={18} />
+          </div>
           <div style={{ textAlign: 'left', minWidth: 0 }}>
             <h4 style={{ margin: 0, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Log in to view content</h4>
             <p className="muted" style={{ margin: 0, fontSize: '0.75rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>This resource file is restricted. Sign in or register to preview or download.</p>
@@ -183,10 +186,12 @@ function ResourcePreview({ resource, onAccessAttempt }) {
     return (
       <div className="locked-preview-card" onClick={onAccessAttempt}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-          <div className="locked-preview-icon" style={{ fontSize: '1.5rem', margin: 0 }}>🔒</div>
+          <div className="locked-preview-icon">
+            <PortalIcon name="lock" size={18} />
+          </div>
           <div style={{ textAlign: 'left', minWidth: 0 }}>
             <h4 style={{ margin: 0, fontSize: '0.9rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Resource Locked</h4>
-            <p className="muted" style={{ margin: 0, fontSize: '0.75rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>This resource is private/protected. Sign in or unlock to view the content.</p>
+            <p className="muted" style={{ margin: 0, fontSize: '0.75rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>This resource is private or protected. Sign in or unlock to view the content.</p>
           </div>
         </div>
         <button className="open-college-button compact" type="button" style={{ margin: 0, whiteSpace: 'nowrap' }}>Access Resource</button>
@@ -223,23 +228,25 @@ function ResourcePreview({ resource, onAccessAttempt }) {
       // ignore
     }
     return (
-      <div 
-        className="resource-file-card" 
+      <div
+        className="resource-file-card"
         onClick={(e) => {
           e.stopPropagation();
           navigator.clipboard.writeText(resource.fileUrl);
-          showSuccess("Link copied to clipboard!");
+          showSuccess("Link copied to clipboard.");
         }}
-        style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", background: "rgba(255,255,255,0.03)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.08)", cursor: "pointer" }}
+        style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", background: "var(--glass-bg-subtle)", borderRadius: "8px", border: "1px solid var(--glass-border)", cursor: "pointer" }}
         title="Click to copy link"
       >
-        <span style={{ fontSize: "1.5rem", flexShrink: 0 }}>🔗</span>
+        <span style={{ color: "var(--glass-text-secondary)", display: "inline-flex", flexShrink: 0 }}>
+          <PortalIcon name="link" size={18} />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: "var(--fw-sub)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {domain}
           </p>
           <p className="muted" style={{ margin: 0, fontSize: "0.75rem" }}>
-            External Website • Click to copy
+            External website · Click to copy
           </p>
         </div>
       </div>
@@ -253,13 +260,15 @@ function ResourcePreview({ resource, onAccessAttempt }) {
         alignItems: "center",
         gap: "12px",
         padding: "12px 16px",
-        background: "rgba(255,255,255,0.03)",
+        background: "var(--glass-bg-subtle)",
         borderRadius: "8px",
-        border: "1px solid rgba(255,255,255,0.08)"
+        border: "1px solid var(--glass-border)"
       }}>
-        <span style={{ fontSize: "1.5rem" }}>📄</span>
+        <span style={{ color: "var(--glass-text-secondary)", display: "inline-flex", flexShrink: 0 }}>
+          <PortalIcon name="pdf-ppt" size={18} />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: "var(--fw-sub)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <p style={{ margin: 0, fontSize: "0.85rem", fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {resource.fileOriginalName || "PDF Document"}
           </p>
           <p className="muted" style={{ margin: 0, fontSize: "0.75rem" }}>
@@ -267,23 +276,14 @@ function ResourcePreview({ resource, onAccessAttempt }) {
           </p>
         </div>
         <a
+          className="resource-secondary-action-btn"
           href={previewSrc}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            padding: "6px 14px",
-            fontSize: "0.8rem",
-            fontWeight: "var(--fw-head)",
-            borderRadius: "6px",
-            background: "rgba(99, 102, 241, 0.15)",
-            color: "#818cf8",
-            border: "1px solid rgba(99, 102, 241, 0.25)",
-            textDecoration: "none",
-            whiteSpace: "nowrap",
-            transition: "all 0.2s ease"
-          }}
+          style={{ textDecoration: "none" }}
         >
-          Open PDF ↗
+          <span>Open PDF</span>
+          <PortalIcon name="arrow-up-right" size={14} />
         </a>
       </div>
     );
@@ -1050,63 +1050,42 @@ export function SubjectCategoryPage() {
           {success ? <p className="success-note">{success}</p> : null}
           <form className="panel-form" onSubmit={handleUpload}>
             <div
+              className="surface-danger-box"
               style={{
-                background: "rgba(239, 68, 68, 0.08)",
-                border: "1px solid rgba(239, 68, 68, 0.25)",
-                borderRadius: "12px",
-                padding: "14px 16px",
                 marginBottom: "20px",
                 display: "flex",
-                gap: "10px",
+                gap: "12px",
                 alignItems: "flex-start",
-                color: "#ef4444"
+                color: "var(--btn-danger-text)"
               }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" width="20" height="20" style={{ flexShrink: 0, marginTop: "2px" }}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-              </svg>
+              <PortalIcon name="alert" size={18} />
               <div>
-                <strong style={{ display: "block", marginBottom: "4px", fontWeight: "var(--fw-head)" }}>Copyright Warning & Upload Guidelines</strong>
-                <span style={{ fontSize: "0.85rem", opacity: 0.9, lineHeight: "1.4", display: "block" }}>
-                  Please do NOT upload copyrighted textbooks, published papers, or third-party paid course materials. You are only permitted to upload student-created lecture notes, lab records, slides, or previous year questions (PYQs).
+                <strong style={{ display: "block", marginBottom: "4px", fontWeight: 600 }}>Copyright Warning &amp; Upload Guidelines</strong>
+                <span style={{ fontSize: "0.85rem", lineHeight: "1.45", display: "block", color: "var(--glass-text-secondary)" }}>
+                  Do not upload copyrighted textbooks, published papers, or third-party paid course materials. Upload only student-created lecture notes, lab records, slides, or previous year questions (PYQs).
                   <br />
-                  <strong style={{ color: "#ef4444" }}>💡 Tip:</strong> Instead of uploading large files, use the <strong>Share Link</strong> option below to share legal, public web resources like official YouTube video lectures, GitHub repos, or open-access websites!
+                  <strong style={{ color: "var(--glass-text-primary)", fontWeight: 500 }}>Tip:</strong> Use the <strong>Share Link</strong> tab below for public web resources such as official YouTube lectures, GitHub repos, or open-access sites.
                 </span>
               </div>
             </div>
 
-            <div className="tab-switcher" style={{ display: "flex", gap: "10px", marginBottom: "20px", borderBottom: "1px solid var(--border-color, #e2e8f0)", paddingBottom: "10px" }}>
+            <div className="tab-switcher" style={{ display: "flex", gap: "8px", marginBottom: "20px", borderBottom: "1px solid var(--glass-border)", paddingBottom: "12px" }}>
               <button
                 type="button"
                 className={`tab-btn ${uploadTab === "file" ? "active" : ""}`}
                 onClick={() => setUploadTab("file")}
-                style={{
-                  padding: "8px 16px",
-                  borderRadius: "6px",
-                  background: uploadTab === "file" ? "var(--primary-color, #3b82f6)" : "transparent",
-                  color: uploadTab === "file" ? "#fff" : "var(--text-muted, #64748b)",
-                  border: "none",
-                  cursor: "pointer",
-                  fontWeight: "var(--fw-head)"
-                }}
               >
-                📁 Upload File
+                <PortalIcon name="upload" size={15} />
+                <span>Upload File</span>
               </button>
               <button
                 type="button"
                 className={`tab-btn ${uploadTab === "link" ? "active" : ""}`}
                 onClick={() => setUploadTab("link")}
-                style={{
-                  padding: "8px 16px",
-                  borderRadius: "6px",
-                  background: uploadTab === "link" ? "var(--primary-color, #3b82f6)" : "transparent",
-                  color: uploadTab === "link" ? "#fff" : "var(--text-muted, #64748b)",
-                  border: "none",
-                  cursor: "pointer",
-                  fontWeight: "var(--fw-head)"
-                }}
               >
-                🔗 Share Link
+                <PortalIcon name="link" size={15} />
+                <span>Share Link</span>
               </button>
             </div>
 
@@ -1358,7 +1337,7 @@ export function SubjectCategoryPage() {
             onChange={(event) => setSearch(event.target.value)}
             onClear={() => setSearch("")}
             isPending={search !== debouncedSearch}
-            placeholder="Search title, description, text..."
+            placeholder="Search title or text"
           />
           <select
             className="college-search"
@@ -1391,9 +1370,9 @@ export function SubjectCategoryPage() {
 
         {!loading && resources.length === 0 ? (
           debouncedSearch ? (
-            <div className="search-empty-state" style={{ padding: "2rem", textAlign: "center", background: "rgba(255,255,255,0.02)", borderRadius: "8px", border: "1px dashed rgba(255,255,255,0.1)" }}>
-              <p className="muted" style={{ marginBottom: "0.5rem" }}>No resources found matching "{debouncedSearch}"</p>
-              <p style={{ fontSize: "0.875rem", color: "var(--color-slate-400-adaptive)" }}>Check your spelling or try broader keywords.</p>
+            <div className="search-empty-state" style={{ padding: "32px", textAlign: "center", background: "var(--glass-bg-subtle)", borderRadius: "10px", border: "1px dashed var(--glass-border-strong)" }}>
+              <p className="muted" style={{ marginBottom: "8px" }}>No resources found matching "{debouncedSearch}"</p>
+              <p style={{ fontSize: "0.875rem", color: "var(--glass-text-muted)", margin: 0 }}>Check your spelling or try broader keywords.</p>
             </div>
           ) : (
             <p className="muted">No resources uploaded in this category yet.</p>
@@ -1428,11 +1407,13 @@ export function SubjectCategoryPage() {
                         </h3>
                         {resource.storageProvider === "external" ? (
                           <span className="resource-type-pill external">
-                            🔗 Link
+                            <PortalIcon name="link" size={13} />
+                            <span>Link</span>
                           </span>
                         ) : (
                           <span className="resource-type-pill file">
-                            📁 File
+                            <PortalIcon name="file" size={13} />
+                            <span>File</span>
                           </span>
                         )}
                       </div>
@@ -1448,7 +1429,13 @@ export function SubjectCategoryPage() {
                         </span>
                         <span className="resource-meta-dot">•</span>
                         <span className={`resource-access-pill ${resource.visibility || "private"}`}>
-                          {resource.visibility === 'public' ? 'Public' : resource.visibility === 'protected' ? `₹${resource.accessPrice || 0}` : 'Private'}
+                          {resource.visibility === "public"
+                            ? "Public"
+                            : resource.visibility === "protected"
+                              ? `₹${resource.accessPrice || 0}`
+                              : resource.visibility === "personal"
+                                ? "Personal"
+                                : "Private"}
                         </span>
                       </div>
                     </div>
@@ -1461,7 +1448,7 @@ export function SubjectCategoryPage() {
                         </p>
                       ) : null}
                       {resource.textContent ? (
-                        <pre className="resource-text" style={{ marginBottom: "0.5rem", maxHeight: "120px", overflow: "auto" }}>
+                        <pre className="resource-text" style={{ marginBottom: "8px", maxHeight: "120px", overflow: "auto" }}>
                           {resource.textContent}
                         </pre>
                       ) : null}
@@ -1475,7 +1462,8 @@ export function SubjectCategoryPage() {
                     <div className="resource-card-footer">
                       <div className="resource-feedback-group">
                         <span className="resource-rating-badge">
-                          ⭐ {feedbackMetrics.averageStars}/5
+                          <PortalIcon name="star" size={13} />
+                          <span>{feedbackMetrics.averageStars}/5</span>
                           <span className="resource-rating-count">({feedbackMetrics.totalRatings})</span>
                         </span>
                         <button
@@ -1489,7 +1477,8 @@ export function SubjectCategoryPage() {
                           type="button"
                           title="Upvote"
                         >
-                          👍 {feedbackMetrics.upvotes}
+                          <PortalIcon name="thumbs-up" size={13} />
+                          <span>{feedbackMetrics.upvotes}</span>
                         </button>
                         <button
                           className={`resource-vote-btn downvote ${myFeedback.vote === "downvote" ? "active" : ""}`}
@@ -1502,7 +1491,8 @@ export function SubjectCategoryPage() {
                           type="button"
                           title="Downvote"
                         >
-                          👎 {feedbackMetrics.downvotes}
+                          <PortalIcon name="thumbs-down" size={13} />
+                          <span>{feedbackMetrics.downvotes}</span>
                         </button>
                         <select
                           id={`rate-${resource._id}`}
@@ -1515,11 +1505,11 @@ export function SubjectCategoryPage() {
                           value={myFeedback.stars || 0}
                         >
                           <option value={0}>Rate</option>
-                          <option value={1}>⭐</option>
-                          <option value={2}>⭐⭐</option>
-                          <option value={3}>⭐⭐⭐</option>
-                          <option value={4}>⭐⭐⭐⭐</option>
-                          <option value={5}>⭐⭐⭐⭐⭐</option>
+                          <option value={1}>1 / 5</option>
+                          <option value={2}>2 / 5</option>
+                          <option value={3}>3 / 5</option>
+                          <option value={4}>4 / 5</option>
+                          <option value={5}>5 / 5</option>
                         </select>
                         <button
                           className="resource-comment-toggle-btn"
@@ -1527,7 +1517,9 @@ export function SubjectCategoryPage() {
                           onClick={() => setExpandedComments((c) => ({ ...c, [resource._id]: !c[resource._id] }))}
                           title="Toggle comments"
                         >
-                          💬 {feedbackMetrics.comments} {expandedComments[resource._id] ? "▲" : "▼"}
+                          <PortalIcon name="message" size={13} />
+                          <span>{feedbackMetrics.comments}</span>
+                          <PortalIcon name={expandedComments[resource._id] ? "chevron-up" : "chevron-down"} size={13} />
                         </button>
                       </div>
 
@@ -1538,18 +1530,19 @@ export function SubjectCategoryPage() {
                             disabled={downloadingResourceId === resource._id}
                             onClick={(e) => handleDownload(resource, e)}
                             type="button"
-                            style={resource.storageProvider === "external" ? {
-                              background: "rgba(16, 185, 129, 0.15)",
-                              color: "var(--color-emerald-500-adaptive, #059669)",
-                              borderColor: "rgba(16, 185, 129, 0.3)"
-                            } : undefined}
                           >
                             {downloadingResourceId === resource._id ? (
-                              "Downloading..."
+                              <span>Downloading...</span>
                             ) : resource.storageProvider === "external" ? (
-                              "Open ↗"
+                              <>
+                                <span>Open</span>
+                                <PortalIcon name="arrow-up-right" size={14} />
+                              </>
                             ) : (
-                              "Download ⬇"
+                              <>
+                                <PortalIcon name="download" size={14} />
+                                <span>Download</span>
+                              </>
                             )}
                           </button>
                         ) : null}
@@ -1563,7 +1556,8 @@ export function SubjectCategoryPage() {
                             type="button"
                             title="Unlock resource"
                           >
-                            Unlock 🔓
+                            <PortalIcon name="unlock" size={14} />
+                            <span>Unlock</span>
                           </button>
                         ) : null}
 
@@ -1585,8 +1579,9 @@ export function SubjectCategoryPage() {
                             }}
                             type="button"
                             title="Edit Resource"
+                            aria-label="Edit Resource"
                           >
-                            ✏️
+                            <PortalIcon name="edit" size={15} />
                           </button>
                         ) : null}
 
@@ -1596,8 +1591,9 @@ export function SubjectCategoryPage() {
                             onClick={() => handleDelete(resource._id)}
                             type="button"
                             title="Delete Resource"
+                            aria-label="Delete Resource"
                           >
-                            🗑️
+                            <PortalIcon name="trash" size={15} />
                           </button>
                         ) : null}
 
@@ -1607,8 +1603,9 @@ export function SubjectCategoryPage() {
                             onClick={() => handleReportClick(resource)}
                             type="button"
                             title="Report Issue"
+                            aria-label="Report Issue"
                           >
-                            🚩
+                            <PortalIcon name="flag" size={15} />
                           </button>
                         ) : null}
                       </div>
@@ -1628,7 +1625,7 @@ export function SubjectCategoryPage() {
                                 [resource._id]: event.target.value
                               }))
                             }
-                            placeholder="Write a comment..."
+                            placeholder="Write a comment"
                             rows={1}
                             value={commentInputs[resource._id] || ""}
                           />
@@ -1642,16 +1639,16 @@ export function SubjectCategoryPage() {
                           </button>
                         </div>
                         {comments.length ? (
-                          <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                          <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "8px" }}>
                             {comments.map((comment) => {
                               const canDeleteComment =
                                 user?.role === "admin" || String(comment.user?._id) === String(user?.id);
                               return (
                                 <div key={comment._id} style={{
-                                  padding: "8px 10px",
-                                  background: "rgba(255,255,255,0.02)",
-                                  borderRadius: "6px",
-                                  border: "1px solid rgba(255,255,255,0.05)"
+                                  padding: "8px 12px",
+                                  background: "var(--glass-bg)",
+                                  borderRadius: "8px",
+                                  border: "1px solid var(--glass-border)"
                                 }}>
                                   <p className="muted" style={{ margin: 0, fontSize: "0.7rem" }}>
                                     {comment.user?.fullName || "User"} · {new Date(comment.createdAt).toLocaleDateString()}
@@ -1758,8 +1755,7 @@ export function SubjectCategoryPage() {
                 </button>
                 <button
                   type="submit"
-                  className="open-college-button"
-                  style={{ background: '#ef4444', color: '#fff', border: 'none' }}
+                  className="action-button reject"
                   disabled={reportingBusy}
                 >
                   {reportingBusy ? "Submitting Report..." : "Submit Report"}

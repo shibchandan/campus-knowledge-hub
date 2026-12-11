@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { SectionCard } from "../components/SectionCard";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import {
   getBranchById,
@@ -204,7 +205,9 @@ export function SubjectResourcePage() {
                 to={`/dashboard/${programId}/branch/${branchId}/${semesterId}/${subjectId}/${category.id}`}
               >
                 <div className="category-card-header">
-                  <span className="category-icon">{category.icon}</span>
+                  <span className="category-icon">
+                    <PortalIcon name={category.icon || category.id} size={18} />
+                  </span>
                   <span className={`category-count-badge ${count > 0 ? "has-resources" : ""}`}>
                     {count > 0 ? `${count} file${count !== 1 ? "s" : ""}` : "Empty"}
                   </span>

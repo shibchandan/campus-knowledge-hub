@@ -1,24 +1,26 @@
 import { useEffect, useState, useMemo } from "react";
 import { useCollege } from "../college/CollegeContext";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { apiClient, buildAuthorizedApiUrl } from "../lib/apiClient";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../ui/ToastContext";
+
 const CATEGORY_LABELS = {
-  notice: { label: "Notice", icon: "📢", color: "#ef4444" },
-  syllabus: { label: "Syllabus", icon: "📋", color: "#8b5cf6" },
-  books: { label: "Books", icon: "📚", color: "#f59e0b" },
-  "class-notes": { label: "Class Notes", icon: "📝", color: "var(--color-emerald-500-adaptive, #059669)" },
-  "pdf-ppt": { label: "PDF / PPT", icon: "📄", color: "#06b6d4" },
-  lecture: { label: "Lecture", icon: "🎬", color: "#f97316" },
-  lab: { label: "Lab", icon: "🔬", color: "#ec4899" },
-  pyq: { label: "PYQ", icon: "📑", color: "#6366f1" },
-  suggestion: { label: "Suggestion", icon: "💡", color: "#eab308" }
+  notice: { label: "Notice", icon: "notice" },
+  syllabus: { label: "Syllabus", icon: "syllabus" },
+  books: { label: "Books", icon: "books" },
+  "class-notes": { label: "Class Notes", icon: "class-notes" },
+  "pdf-ppt": { label: "PDF / PPT", icon: "pdf-ppt" },
+  lecture: { label: "Lecture", icon: "lecture" },
+  lab: { label: "Lab", icon: "lab" },
+  pyq: { label: "PYQ", icon: "pyq" },
+  suggestion: { label: "Suggestion", icon: "suggestion" }
 };
 
 function getCategoryInfo(categoryId) {
-  return CATEGORY_LABELS[categoryId] || { label: categoryId, icon: "📁", color: "var(--color-slate-400-adaptive)" };
+  return CATEGORY_LABELS[categoryId] || { label: categoryId, icon: "folder" };
 }
 
 function formatDate(dateString) {
@@ -139,10 +141,10 @@ export function NotesPage() {
     }).length;
 
     return [
-      { label: "Total Resources", value: totalResources, caption: "Notes, books, PYQs, and more", icon: "📦" },
-      { label: "Categories Used", value: categories.size, caption: "Across all subject categories", icon: "🏷️" },
-      { label: "Subjects Covered", value: subjects.size, caption: "With uploaded resources", icon: "📖" },
-      { label: "This Week", value: recentCount, caption: "Uploaded in the last 7 days", icon: "🕐" }
+      { label: "Total resources", value: totalResources, caption: "Notes, books, PYQs, and more", icon: "layers" },
+      { label: "Categories used", value: categories.size, caption: "Across all subject categories", icon: "tag" },
+      { label: "Subjects covered", value: subjects.size, caption: "With uploaded resources", icon: "books" },
+      { label: "This week", value: recentCount, caption: "Uploaded in the last 7 days", icon: "clock" }
     ];
   }, [resources]);
 
@@ -178,8 +180,8 @@ export function NotesPage() {
         <div className="overview-hero-main">
           <div className="overview-hero-header">
             <span className="overview-eyebrow-chip">
-              <span>📚</span>
-              <span>Study Resources</span>
+              <PortalIcon name="books" size={14} />
+              <span>Study resources</span>
             </span>
             <h1 className="overview-hero-title">Notes, Books &amp; PYQs</h1>
             <p className="overview-hero-subtitle">
@@ -194,32 +196,18 @@ export function NotesPage() {
           </div>
 
           <div className="overview-stat-strip">
-            {stats.map((item, index) => {
-              const statColors = ["#6366f1", "#f59e0b", "#10b981", "#ec4899"];
-              const statGradients = [
-                "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.03))",
-                "linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.03))",
-                "linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.03))",
-                "linear-gradient(135deg, rgba(236,72,153,0.15), rgba(236,72,153,0.03))",
-              ];
-              return (
-                <article
-                  className="overview-stat-tile"
-                  key={item.label}
-                  style={{ background: statGradients[index], borderColor: `${statColors[index]}30` }}
-                >
-                  <div className="stat-tile-accent" style={{ background: statColors[index] }} />
-                  <div className="stat-tile-header">
-                    <span className="stat-tile-icon" style={{ background: `${statColors[index]}20`, color: statColors[index] }}>
-                      {item.icon}
-                    </span>
-                    <p className="overview-stat-label">{item.label}</p>
-                  </div>
-                  <h2 className="stat-tile-value" style={{ color: statColors[index] }}>{item.value}</h2>
-                  <p className="stat-tile-note">{item.caption}</p>
-                </article>
-              );
-            })}
+            {stats.map((item) => (
+              <article className="overview-stat-tile" key={item.label}>
+                <div className="stat-tile-header">
+                  <span className="stat-tile-icon">
+                    <PortalIcon name={item.icon} size={16} />
+                  </span>
+                  <p className="overview-stat-label">{item.label}</p>
+                </div>
+                <h2 className="stat-tile-value">{item.value}</h2>
+                <p className="stat-tile-note">{item.caption}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -233,7 +221,7 @@ export function NotesPage() {
           <input
             className="college-search"
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search by title, subject, or category..."
+            placeholder="Search resources"
             type="text"
             value={searchTerm}
           />
@@ -254,25 +242,30 @@ export function NotesPage() {
                   onClick={() => setCategoryFilter(cat)}
                   type="button"
                 >
-                  {info.icon} {info.label}
+                  <PortalIcon name={info.icon} size={14} />
+                  <span>{info.label}</span>
                 </button>
               );
             })}
           </div>
-          <p className="muted">{filtered.length} resources found</p>
+          <p className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>{filtered.length} resources found</p>
         </div>
 
         {loading ? (
           <p className="muted">Loading resources...</p>
         ) : !selectedCollege ? (
           <div className="lecture-empty-state">
-            <span className="lecture-empty-icon">🏫</span>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="building" size={24} />
+            </span>
             <h3>Select a College</h3>
             <p className="muted">Choose a college from the Colleges page to browse its uploaded resources.</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="lecture-empty-state">
-            <span className="lecture-empty-icon">📭</span>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="folder" size={24} />
+            </span>
             <h3>No Resources Found</h3>
             <p className="muted">
               {searchTerm || categoryFilter !== "all"
@@ -286,15 +279,18 @@ export function NotesPage() {
               const catInfo = getCategoryInfo(resource.categoryId);
               return (
                 <article className="notes-card-enhanced" key={resource._id}>
-                  <div className="notes-card-accent" style={{ background: `linear-gradient(90deg, ${catInfo.color}, ${catInfo.color}88)` }} />
                   <div className="notes-card-body">
                     <div className="notes-card-top-row">
-                      <span className="notes-card-icon">{catInfo.icon}</span>
-                      <span className="notes-card-category" style={{ background: `${catInfo.color}15`, color: catInfo.color }}>
+                      <span className="notes-card-icon">
+                        <PortalIcon name={catInfo.icon} size={16} />
+                      </span>
+                      <span className="notes-card-category">
                         {catInfo.label}
                       </span>
                       {resource.visibility === "protected" && (
-                        <span className="notes-card-locked">🔒</span>
+                        <span className="notes-card-locked" title="Protected resource">
+                          <PortalIcon name="lock" size={14} />
+                        </span>
                       )}
                     </div>
                     <h3 className="notes-card-title">{resource.title}</h3>
@@ -302,12 +298,24 @@ export function NotesPage() {
                       <p className="muted notes-card-desc">{resource.description}</p>
                     )}
                     <div className="notes-card-details">
-                      <span className="notes-detail-item">📖 {resource.subjectId}</span>
-                      <span className="notes-detail-item">📅 {resource.semesterId}</span>
+                      <span className="notes-detail-item">
+                        <PortalIcon name="books" size={13} />
+                        <span>{resource.subjectId}</span>
+                      </span>
+                      <span className="notes-detail-item">
+                        <PortalIcon name="calendar" size={13} />
+                        <span>{resource.semesterId}</span>
+                      </span>
                       {resource.fileSize > 0 && (
-                        <span className="notes-detail-item">💾 {formatFileSize(resource.fileSize)}</span>
+                        <span className="notes-detail-item">
+                          <PortalIcon name="database" size={13} />
+                          <span>{formatFileSize(resource.fileSize)}</span>
+                        </span>
                       )}
-                      <span className="notes-detail-item">🕐 {formatDate(resource.createdAt)}</span>
+                      <span className="notes-detail-item">
+                        <PortalIcon name="clock" size={13} />
+                        <span>{formatDate(resource.createdAt)}</span>
+                      </span>
                     </div>
                   </div>
                   <div className="notes-card-footer">
@@ -322,15 +330,21 @@ export function NotesPage() {
                         type="button"
                       >
                         {viewingResourceId === resource._id ? (
-                          "Opening..."
+                          <span>Opening...</span>
                         ) : user ? (
-                          "View File →"
+                          <>
+                            <span>View file</span>
+                            <PortalIcon name="arrow-right" size={14} />
+                          </>
                         ) : (
-                          "View File 🔒"
+                          <>
+                            <PortalIcon name="lock" size={14} />
+                            <span>Sign in to view</span>
+                          </>
                         )}
                       </button>
                     ) : (
-                      <span className="notes-view-btn">Text Only</span>
+                      <span className="notes-view-btn">Text only</span>
                     )}
                   </div>
                 </article>
