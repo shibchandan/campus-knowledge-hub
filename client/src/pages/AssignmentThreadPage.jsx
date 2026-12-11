@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { SectionCard } from "../components/SectionCard";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { PortalIcon } from "../components/PortalIcons";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
 import { useConfirm } from "../ui/ConfirmContext";
@@ -309,20 +310,21 @@ export function AssignmentThreadPage() {
             <h1 style={{ marginTop: "0.5rem", marginBottom: "0.25rem" }}>{assignment.title}</h1>
             <p className="muted" style={{ margin: 0 }}>This assignment will auto-delete 6 hours after posting.</p>
           </div>
-          <div style={{ display: "flex", gap: "1rem" }}>
-            <button 
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+            <button
               onClick={handleDownloadPdf}
-              className="action-button approve"
-              style={{ padding: "0.5rem 1rem", background: "#f59e0b", color: "black", borderColor: "#f59e0b" }}
+              className="action-button neutral"
+              style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+              type="button"
             >
-              💾 Save Discussion as PDF
+              <PortalIcon name="download" size={14} />
+              <span>Save Discussion as PDF</span>
             </button>
             {(user?.role === "admin" || user?.id === assignment.author?._id) && (
-              <button 
+              <button
                 onClick={handleDelete}
                 disabled={deleting}
                 className="action-button reject"
-                style={{ padding: "0.5rem 1rem" }}
               >
                 {deleting ? "Deleting..." : "Delete Assignment"}
               </button>
@@ -330,60 +332,53 @@ export function AssignmentThreadPage() {
           </div>
         </div>
 
-        <div style={{ 
-          padding: "1.5rem", 
-          background: "var(--color-bg-secondary)", 
-          borderRadius: "8px",
-          border: "1px solid var(--color-border)",
-          marginBottom: "2rem"
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
-            <strong style={{ color: "#f59e0b" }}>{assignment.author?.fullName || "Anonymous"}</strong>
-            <span className="muted" style={{ fontSize: "0.85rem" }}>{formatDate(assignment.createdAt)}</span>
+        <div className="surface-inset-box" style={{ padding: "20px", marginBottom: "24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "12px" }}>
+            <strong style={{ color: "var(--glass-text-primary)", fontWeight: 600 }}>{assignment.author?.fullName || "Anonymous"}</strong>
+            <span className="muted" style={{ fontSize: "0.85rem", fontVariantNumeric: "tabular-nums" }}>{formatDate(assignment.createdAt)}</span>
           </div>
-          <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, margin: 0, marginBottom: assignment.attachmentUrl ? "1rem" : "0" }}>
+          <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6, margin: 0, marginBottom: assignment.attachmentUrl ? "16px" : "0" }}>
             {assignment.message}
           </p>
           {assignment.attachmentUrl && (
-            <div style={{ background: "var(--color-bg-primary)", padding: "1rem", borderRadius: "8px", display: "inline-flex", alignItems: "center", gap: "1rem", border: "1px solid var(--color-border)" }}>
-              <span>📎 {assignment.attachmentName || "Attachment"}</span>
-              <a href={assignment.attachmentUrl} target="_blank" rel="noreferrer" className="action-button" style={{ textDecoration: "none", fontSize: "0.9rem" }}>
+            <div style={{ background: "var(--glass-bg)", padding: "12px 16px", borderRadius: "8px", display: "inline-flex", alignItems: "center", gap: "12px", border: "1px solid var(--glass-border)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <PortalIcon name="file" size={15} />
+                <span>{assignment.attachmentName || "Attachment"}</span>
+              </span>
+              <a href={assignment.attachmentUrl} target="_blank" rel="noreferrer" className="action-button neutral" style={{ textDecoration: "none", fontSize: "0.85rem" }}>
                 Download
               </a>
             </div>
           )}
         </div>
 
-        <h3 style={{ marginBottom: "1rem", borderBottom: "1px solid var(--color-border)", paddingBottom: "0.5rem" }}>
+        <h3 style={{ marginBottom: "16px", borderBottom: "1px solid var(--glass-border)", paddingBottom: "8px" }}>
           {assignment.replies?.length || 0} Comments / Solutions
         </h3>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "2rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginBottom: "24px" }}>
           {assignment.replies?.map((reply, idx) => (
-            <div key={idx} style={{ 
-              padding: "1rem", 
-              borderLeft: "3px solid #f59e0b40",
-              background: "var(--color-bg-secondary)",
-              borderRadius: "0 8px 8px 0"
-            }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
+            <div key={idx} className="surface-inset-box" style={{ padding: "16px", borderLeft: "3px solid var(--glass-border-strong)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
                 <strong style={{ fontSize: "0.95rem" }}>{reply.author?.fullName || "Anonymous"}</strong>
-                <span className="muted" style={{ fontSize: "0.8rem" }}>{formatDate(reply.createdAt)}</span>
+                <span className="muted" style={{ fontSize: "0.8rem", fontVariantNumeric: "tabular-nums" }}>{formatDate(reply.createdAt)}</span>
               </div>
-              <p style={{ whiteSpace: "pre-wrap", margin: 0, fontSize: "0.95rem", lineHeight: 1.5, marginBottom: reply.attachmentUrl ? "0.5rem" : "0" }}>
+              <p style={{ whiteSpace: "pre-wrap", margin: 0, fontSize: "0.95rem", lineHeight: 1.5, marginBottom: reply.attachmentUrl ? "8px" : "0" }}>
                 {reply.message}
               </p>
               {reply.attachmentUrl && (
-                <div style={{ marginTop: "0.5rem" }}>
-                  <a href={reply.attachmentUrl} target="_blank" rel="noreferrer" style={{ color: "#3b82f6", fontSize: "0.9rem" }}>
-                    📎 {reply.attachmentName || "Download Solution File"}
+                <div style={{ marginTop: "8px" }}>
+                  <a href={reply.attachmentUrl} target="_blank" rel="noreferrer" style={{ color: "var(--accent-primary)", fontSize: "0.875rem", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <PortalIcon name="file" size={14} />
+                    <span>{reply.attachmentName || "Download Solution File"}</span>
                   </a>
                 </div>
               )}
             </div>
           ))}
           {(!assignment.replies || assignment.replies.length === 0) && (
-            <p className="muted" style={{ fontStyle: "italic" }}>No solutions yet. Be the first to help out!</p>
+            <p className="muted">No solutions yet. Be the first to contribute.</p>
           )}
         </div>
 
@@ -433,29 +428,25 @@ export function AssignmentThreadPage() {
       </div>
 
       {!isFocused && (
-        <div style={{
+        <div className="surface-danger-box" style={{
           position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
-          background: "rgba(0,0,0,0.8)", color: "white", padding: "2rem", borderRadius: "8px",
-          zIndex: 9999, textAlign: "center", border: "2px solid red"
+          background: "var(--glass-bg)", color: "var(--glass-text-primary)", padding: "24px", borderRadius: "12px",
+          zIndex: 9999, textAlign: "center", border: "1px solid var(--btn-danger-text)"
         }}>
-          <h2>⚠️ Security Warning</h2>
-          <p>Please return focus to this window.</p>
+          <h2 style={{ display: "inline-flex", alignItems: "center", gap: "8px", margin: "0 0 8px", color: "var(--btn-danger-text)" }}>
+            <PortalIcon name="alert" size={20} />
+            <span>Focus Warning</span>
+          </h2>
+          <p className="muted" style={{ margin: 0 }}>Return focus to this window to continue viewing.</p>
         </div>
       )}
 
       {showPremiumModal && (
-        <div style={{
-          position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-          background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(4px)",
-          display: "flex", justifyContent: "center", alignItems: "center", zIndex: 9999, padding: "1rem"
-        }}>
-          <div style={{
-            width: "100%", maxWidth: "500px", background: "rgba(30, 41, 59, 1)",
-            border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: "16px", overflow: "hidden"
-          }}>
-            <div style={{ padding: "1.5rem", borderBottom: "1px solid rgba(255, 255, 255, 0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ margin: 0, fontSize: "1.25rem", color: "#f8fafc" }}>Premium Access Required</h2>
-              <button onClick={() => setShowPremiumModal(false)} style={{ background: "none", border: "none", color: "var(--color-slate-400-adaptive)", cursor: "pointer", fontSize: "1.5rem" }}>&times;</button>
+        <div className="assignment-premium-modal-overlay">
+          <div className="assignment-premium-modal">
+            <div className="assignment-premium-modal-header">
+              <h2 style={{ margin: 0, fontSize: "1.15rem", color: "var(--glass-text-primary)" }}>Premium Access Required</h2>
+              <button onClick={() => setShowPremiumModal(false)} style={{ background: "none", border: "none", color: "var(--glass-text-muted)", cursor: "pointer", display: "inline-flex", padding: "4px" }} aria-label="Close"><PortalIcon name="x" size={18} /></button>
             </div>
             
             <div style={{ padding: "1.5rem" }}>

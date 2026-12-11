@@ -10,6 +10,7 @@ import { GlobalSearch } from "../components/GlobalSearch";
 import { ContactAdminModal } from "../components/ContactAdminModal";
 import { UserDropdown } from "../components/UserDropdown";
 import { PrefetchLink } from "../components/PrefetchLink";
+import { PortalIcon } from "../components/PortalIcons";
 
 // Clean Lucide-compatible line icons (18px, 1.5 stroke)
 const IconColleges = () => (
@@ -252,7 +253,7 @@ export function DashboardLayout() {
           aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           type="button"
         >
-          {isSidebarCollapsed ? "❯" : "❮"}
+          <PortalIcon name={isSidebarCollapsed ? "chevron-right" : "chevron-left"} size={14} />
         </button>
       </aside>
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { apiClient } from "../lib/apiClient";
 import { Spinner, SkeletonCard } from "../components/LoadingStates";
@@ -212,22 +213,28 @@ export function AiStudioPage() {
               style={{ padding: '0.5rem 0' }}
             />
             {files.length > 0 && (
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px' }}>
                 {files.map((f, i) => (
-                  <span key={i} style={{ background: 'var(--glass-border)', padding: '0.25rem 0.75rem', borderRadius: '16px', fontSize: '0.8rem', color: 'var(--color-text)' }}>
-                    📎 {f.name}
+                  <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--glass-bg-subtle)', border: '1px solid var(--glass-border)', padding: '4px 10px', borderRadius: '6px', fontSize: '0.8rem', color: 'var(--glass-text-primary)' }}>
+                    <PortalIcon name="file" size={13} />
+                    <span>{f.name}</span>
                   </span>
                 ))}
               </div>
             )}
           </label>
-          <button className="auth-submit" disabled={loading} type={user ? "submit" : "button"} onClick={user ? undefined : handleAsk}>
+          <button className="auth-submit" disabled={loading} type={user ? "submit" : "button"} onClick={user ? undefined : handleAsk} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
             {loading ? (
               <span className="btn-spinner-container">
                 <Spinner size="sm" /> Generating...
               </span>
             ) : (
-              user ? "Ask AI" : "Ask AI 🔒"
+              user ? "Ask AI" : (
+                <>
+                  <PortalIcon name="lock" size={14} />
+                  <span>Ask AI</span>
+                </>
+              )
             )}
           </button>
         </form>
@@ -281,13 +288,14 @@ export function AiStudioPage() {
 
 
           {answer.externalLinks?.length > 0 ? (
-            <article className="ai-history-card answer-source-card" style={{ marginTop: '16px', background: 'rgba(255, 255, 255, 0.4)' }}>
+            <article className="ai-history-card answer-source-card" style={{ marginTop: '16px', background: 'var(--glass-bg-subtle)', border: '1px solid var(--glass-border)' }}>
               <h3 style={{ marginBottom: '12px' }}>External Web Resources</h3>
               <ul className="ai-points" style={{ listStyle: 'none', paddingLeft: 0 }}>
                 {answer.externalLinks.map((link, i) => (
                   <li key={i} style={{ marginBottom: '8px' }}>
-                    <a href={link.url} target="_blank" rel="noreferrer" style={{ color: 'var(--color-primary)' }}>
-                      🌐 {link.title || link.url}
+                    <a href={link.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <PortalIcon name="globe" size={14} />
+                      <span>{link.title || link.url}</span>
                     </a>
                   </li>
                 ))}

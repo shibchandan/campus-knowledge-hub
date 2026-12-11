@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
@@ -79,18 +80,20 @@ export function LecturesPage() {
           <input
             className="college-search"
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search lecture by title, subject, topic..."
+            placeholder="Search lectures"
             type="text"
             value={searchTerm}
           />
-          <p className="muted">{filtered.length} lectures found</p>
+          <p className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>{filtered.length} lectures found</p>
         </div>
 
         {loading ? (
           <p className="muted">Loading lectures...</p>
         ) : !hasRealData ? (
           <div className="lecture-empty-state">
-            <span className="lecture-empty-icon">🎥</span>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="lecture" size={28} />
+            </span>
             <h3>No Lectures Yet</h3>
             <p className="muted">
               No lectures have been uploaded for this workspace yet. Representatives and admins can upload video lectures from the panel.
@@ -100,29 +103,36 @@ export function LecturesPage() {
           <div className="lecture-grid">
             {filtered.map((lecture) => (
               <article className="lecture-card-enhanced" key={lecture._id}>
-                <div className="lecture-card-accent" />
                 <div className="lecture-card-body">
                   <div className="lecture-card-top-row">
-                    <span className="lecture-card-icon">🎬</span>
+                    <span className="lecture-card-icon">
+                      <PortalIcon name="lecture" size={16} />
+                    </span>
                     <span className="lecture-subject-tag">{lecture.subject}</span>
                     {lecture.semester && (
                       <span className="lecture-semester-tag">{lecture.semester}</span>
                     )}
                   </div>
                   <h3 className="lecture-card-title">{lecture.title}</h3>
-                  <p className="muted lecture-card-meta">
-                    {lecture.topic && <span>📌 {lecture.topic}</span>}
-                  </p>
+                  {lecture.topic && (
+                    <p className="muted lecture-card-meta" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="tag" size={13} />
+                      <span>{lecture.topic}</span>
+                    </p>
+                  )}
                   <div className="lecture-card-details">
-                    <span className="lecture-detail-item">
-                      👤 {lecture.professor?.fullName || "Unknown Professor"}
+                    <span className="lecture-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="user" size={13} />
+                      <span>{lecture.professor?.fullName || "Unknown Professor"}</span>
                     </span>
-                    <span className="lecture-detail-item">
-                      📅 {formatDate(lecture.lectureDate)}
+                    <span className="lecture-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="calendar" size={13} />
+                      <span>{formatDate(lecture.lectureDate)}</span>
                     </span>
                     {lecture.bookmarks?.length > 0 && (
-                      <span className="lecture-detail-item">
-                        🔖 {lecture.bookmarks.length} bookmarks
+                      <span className="lecture-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                        <PortalIcon name="bookmark" size={13} />
+                        <span>{lecture.bookmarks.length} bookmarks</span>
                       </span>
                     )}
                   </div>
@@ -130,7 +140,10 @@ export function LecturesPage() {
                 <div className="lecture-card-footer">
                   <div className="lecture-footer-left">
                     {lecture.allowDownload && (
-                      <span className="lecture-download-badge">📥 Downloadable</span>
+                      <span className="lecture-download-badge" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <PortalIcon name="download" size={12} />
+                        <span>Downloadable</span>
+                      </span>
                     )}
                   </div>
                   {lecture.videoUrl ? (
@@ -140,8 +153,10 @@ export function LecturesPage() {
                         target="_blank"
                         rel="noreferrer"
                         className="lecture-watch-btn"
+                        style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                       >
-                        Watch Lecture →
+                        <span>Watch lecture</span>
+                        <PortalIcon name="arrow-right" size={14} />
                       </a>
                     ) : (
                       <button
@@ -151,12 +166,14 @@ export function LecturesPage() {
                           navigate("/login");
                         }}
                         type="button"
+                        style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                       >
-                        Watch Lecture 🔒
+                        <PortalIcon name="lock" size={14} />
+                        <span>Sign in to watch</span>
                       </button>
                     )
                   ) : (
-                    <span className="lecture-watch-btn disabled">No Video</span>
+                    <span className="lecture-watch-btn disabled">No video</span>
                   )}
                 </div>
               </article>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { JitsiMeeting } from "@jitsi/react-sdk";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
@@ -145,8 +146,9 @@ export function LiveClassesPage() {
             <h2>{activeRoom.title}</h2>
             <span className="muted">{activeRoom.subject} • {activeRoom.semester}</span>
           </div>
-          <button className="leave-btn" onClick={leaveRoom}>
-            ✕ Leave Class
+          <button className="leave-btn" onClick={leaveRoom} style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <PortalIcon name="x" size={14} />
+            <span>Leave Class</span>
           </button>
         </div>
         <div className="jitsi-room-frame">
@@ -292,8 +294,9 @@ export function LiveClassesPage() {
                   rows="3"
                 />
               </div>
-              <button type="submit" className="glass-btn primary form-submit-btn" disabled={submitting}>
-                {submitting ? "Scheduling..." : "📡 Schedule Class"}
+              <button type="submit" className="auth-submit form-submit-btn" disabled={submitting} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+                <PortalIcon name="radio" size={16} />
+                <span>{submitting ? "Scheduling..." : "Schedule Class"}</span>
               </button>
             </form>
           </div>
@@ -303,7 +306,7 @@ export function LiveClassesPage() {
           <input
             className="college-search"
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by title, subject..."
+            placeholder="Search classes"
             type="text"
             value={searchTerm}
           />
@@ -318,14 +321,16 @@ export function LiveClassesPage() {
               </button>
             ))}
           </div>
-          <p className="muted">{filtered.length} classes found</p>
+          <p className="muted" style={{ fontVariantNumeric: "tabular-nums" }}>{filtered.length} classes found</p>
         </div>
 
         {loading ? (
           <p className="muted">Loading classes...</p>
         ) : !hasClasses ? (
           <div className="live-classes-empty-state">
-            <span className="live-classes-empty-icon">📡</span>
+            <span className="live-classes-empty-icon">
+              <PortalIcon name="radio" size={28} />
+            </span>
             <h3>No Live Classes Yet</h3>
             <p className="muted">
               No live classes are currently scheduled. Representatives will announce upcoming sessions here.
@@ -355,23 +360,31 @@ export function LiveClassesPage() {
                   )}
 
                   <div className="live-class-meta">
-                    <span className="meta-item">
-                      📅 {new Date(cls.scheduledAt).toLocaleString("en-IN", {
+                    <span className="meta-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                      <PortalIcon name="calendar" size={13} />
+                      <span>{new Date(cls.scheduledAt).toLocaleString("en-IN", {
                         month: "short", day: "numeric", year: "numeric",
                         hour: "numeric", minute: "2-digit"
-                      })}
+                      })}</span>
                     </span>
-                    <span className="meta-item">⏱️ {cls.duration} min</span>
-                    <span className="meta-item">👤 {cls.host?.fullName || "Host"}</span>
+                    <span className="meta-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                      <PortalIcon name="clock" size={13} />
+                      <span>{cls.duration} min</span>
+                    </span>
+                    <span className="meta-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="user" size={13} />
+                      <span>{cls.host?.fullName || "Host"}</span>
+                    </span>
                   </div>
 
                   <div className="live-class-actions">
                     {status === "scheduled" || status === "live" ? (
                       <button
-                        className="join-btn glass-btn primary"
+                        className="join-btn"
                         onClick={() => joinRoom(cls)}
                       >
-                        🎥 Join Class
+                        <PortalIcon name="lecture" size={15} />
+                        <span>Join Class</span>
                       </button>
                     ) : (
                       <button className="join-btn disabled" disabled>
@@ -381,11 +394,13 @@ export function LiveClassesPage() {
 
                     {(user?._id === cls.host?._id || user?.role === "admin") && (status === "scheduled" || status === "live") && (
                       <div className="host-actions">
-                        <button onClick={() => updateStatus(cls._id, "completed")} className="action-btn complete">
-                          ✓ Complete
+                        <button onClick={() => updateStatus(cls._id, "completed")} className="action-btn complete" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                          <PortalIcon name="check" size={13} />
+                          <span>Complete</span>
                         </button>
-                        <button onClick={() => updateStatus(cls._id, "cancelled")} className="action-btn cancel">
-                          ✕ Cancel
+                        <button onClick={() => updateStatus(cls._id, "cancelled")} className="action-btn cancel" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                          <PortalIcon name="x" size={13} />
+                          <span>Cancel</span>
                         </button>
                       </div>
                     )}

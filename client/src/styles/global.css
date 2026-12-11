@@ -4690,38 +4690,29 @@ h3 {
 .lecture-card-enhanced {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(24, 33, 47, 0.08);
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] .lecture-card-enhanced {
-  background: rgba(18, 28, 43, 0.4);
-  border-color: rgba(255, 255, 255, 0.06);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 .lecture-card-enhanced:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.25);
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-hover);
 }
 
 [data-theme="dark"] .lecture-card-enhanced:hover {
-  box-shadow: 0 12px 32px rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.2);
-}
-
-.lecture-card-accent {
-  height: 4px;
-  width: 100%;
-  background: linear-gradient(90deg, #f59e0b, #d97706, #fbbf24);
-  flex-shrink: 0;
+  border-color: var(--glass-border-strong);
 }
 
 .lecture-card-body {
-  padding: 16px 18px 12px;
+  padding: 20px 20px 16px;
   flex: 1;
 }
 
@@ -4730,48 +4721,52 @@ h3 {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .lecture-card-icon {
-  font-size: 1.2rem;
-  line-height: 1;
+  display: inline-flex;
+  color: var(--glass-text-secondary);
 }
 
 .lecture-subject-tag {
-  font-size: 0.62rem;
-  font-weight: var(--fw-head);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 10px;
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  color: var(--glass-text-secondary);
 }
 
 .lecture-semester-tag {
-  font-size: 0.62rem;
-  font-weight: var(--fw-head);
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(99, 102, 241, 0.08);
-  color: var(--color-indigo-400-adaptive);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  color: var(--accent-primary);
+}
+
+[data-theme="dark"] .lecture-semester-tag {
+  color: #60a5fa;
 }
 
 .lecture-card-title {
   font-size: 1rem;
-  font-weight: var(--fw-head);
+  font-weight: 600;
   margin: 0 0 6px;
   line-height: 1.35;
-  color: #1e293b;
+  color: var(--glass-text-primary);
 }
 
 [data-theme="dark"] .lecture-card-title {
-  color: #e2e8f0;
+  color: var(--glass-text-primary);
 }
 
 .lecture-card-meta {
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   margin: 0 0 10px;
 }
 
@@ -4783,24 +4778,25 @@ h3 {
 
 .lecture-detail-item {
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--glass-text-muted);
 }
 
 [data-theme="dark"] .lecture-detail-item {
-  color: var(--color-slate-400-adaptive);
+  color: var(--glass-text-muted);
 }
 
 .lecture-card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 18px;
-  border-top: 1px solid rgba(24, 33, 47, 0.05);
+  padding: 12px 20px;
+  border-top: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
   margin-top: auto;
 }
 
 [data-theme="dark"] .lecture-card-footer {
-  border-top-color: rgba(255, 255, 255, 0.04);
+  border-top-color: var(--glass-border);
 }
 
 .lecture-footer-left {
@@ -4809,56 +4805,67 @@ h3 {
 }
 
 .lecture-download-badge {
-  font-size: 0.68rem;
-  font-weight: var(--fw-head);
+  font-size: 0.72rem;
+  font-weight: 500;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(16, 185, 129, 0.08);
-  color: #10b981;
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #16a34a;
+}
+
+[data-theme="dark"] .lecture-download-badge {
+  color: #4cc38a;
 }
 
 .lecture-watch-btn {
-  font-size: 0.78rem;
-  font-weight: var(--fw-head);
-  color: #f59e0b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent-primary);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
   background: none;
   border: none;
   padding: 0;
 }
 
+[data-theme="dark"] .lecture-watch-btn {
+  color: #60a5fa;
+}
+
 .lecture-watch-btn:hover {
-  color: #d97706;
+  color: var(--color-primary);
 }
 
 .lecture-watch-btn.disabled {
-  color: var(--color-slate-400-adaptive);
+  color: var(--glass-text-muted);
   cursor: default;
 }
 
-/* ── Lecture Empty State ── */
+/* ── Empty State ── */
 .lecture-empty-state {
   text-align: center;
   padding: 48px 24px;
 }
 
 .lecture-empty-icon {
-  font-size: 3rem;
-  display: block;
-  margin-bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--glass-text-muted);
+  margin-bottom: 12px;
 }
 
 .lecture-empty-state h3 {
   margin: 0 0 8px;
-  font-size: 1.2rem;
-  font-weight: var(--fw-head);
-  color: #475569;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--glass-text-primary);
 }
 
 [data-theme="dark"] .lecture-empty-state h3 {
-  color: #cbd5e1;
+  color: var(--glass-text-primary);
 }
 
 .lecture-empty-state .muted {
@@ -5330,31 +5337,24 @@ h3 {
 .marketplace-card-enhanced {
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(24, 33, 47, 0.08);
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] .marketplace-card-enhanced {
-  background: rgba(18, 28, 43, 0.4);
-  border-color: rgba(255, 255, 255, 0.06);
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
 }
 
 .marketplace-card-enhanced:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
-}
-
-.marketplace-card-accent {
-  height: 4px;
-  width: 100%;
-  flex-shrink: 0;
+  border-color: var(--glass-border-strong);
 }
 
 .marketplace-card-body {
-  padding: 16px 18px 12px;
+  padding: 20px 20px 16px;
   flex: 1;
 }
 
@@ -5362,52 +5362,54 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .marketplace-card-icon {
-  font-size: 1.15rem;
-  line-height: 1;
+  display: inline-flex;
+  color: var(--glass-text-secondary);
 }
 
 .marketplace-type-tag {
-  font-size: 0.62rem;
-  font-weight: var(--fw-head);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 3px 10px;
-  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  color: var(--glass-text-secondary);
 }
 
 .marketplace-price-tag {
-  font-size: 0.62rem;
-  font-weight: var(--fw-head);
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #16a34a;
   margin-left: auto;
 }
 
 [data-theme="dark"] .marketplace-price-tag {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
+  background: rgba(22, 163, 74, 0.14);
+  color: #4cc38a;
 }
 
 .marketplace-card-title {
-  font-size: 0.95rem;
-  font-weight: var(--fw-head);
-  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 6px;
   line-height: 1.35;
-  color: #1e293b;
+  color: var(--glass-text-primary);
 }
 
 [data-theme="dark"] .marketplace-card-title {
-  color: #e2e8f0;
+  color: var(--glass-text-primary);
 }
 
 .marketplace-card-desc {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   margin: 0 0 12px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -5418,16 +5420,16 @@ h3 {
 .marketplace-card-details {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 8px 12px;
 }
 
 .marketplace-detail-item {
-  font-size: 0.74rem;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: var(--glass-text-muted);
 }
 
 [data-theme="dark"] .marketplace-detail-item {
-  color: var(--color-slate-400-adaptive);
+  color: var(--glass-text-muted);
 }
 
 .marketplace-card-footer {
@@ -5435,14 +5437,14 @@ h3 {
   justify-content: flex-end;
   gap: 8px;
   align-items: center;
-  padding: 10px 18px;
-  border-top: 1px solid rgba(24, 33, 47, 0.05);
-  background: rgba(24, 33, 47, 0.02);
+  padding: 12px 20px;
+  border-top: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
 }
 
 [data-theme="dark"] .marketplace-card-footer {
-  border-top-color: rgba(255, 255, 255, 0.04);
-  background: rgba(255, 255, 255, 0.02);
+  border-top-color: var(--glass-border);
+  background: var(--glass-bg-subtle);
 }
 
 @media (max-width: 640px) {

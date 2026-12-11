@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
 import { useToast } from "../ui/ToastContext";
@@ -243,12 +244,13 @@ export function AssignmentsPage() {
                   }}
                   style={{ width: "1.2rem", height: "1.2rem", cursor: "pointer" }}
                 />
-                <label htmlFor="globalCheck" style={{ margin: 0, cursor: "pointer", color: "#f59e0b", fontWeight: "var(--fw-head)" }}>
-                  🌐 Post Globally to all colleges (Premium)
+                <label htmlFor="globalCheck" style={{ margin: 0, cursor: "pointer", color: "var(--glass-text-primary)", fontWeight: 500, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <PortalIcon name="globe" size={14} />
+                  <span>Post globally to all colleges (Premium)</span>
                 </label>
               </div>
 
-              <button type="submit" disabled={creating || uploadingFile} className="auth-premium-submit assignment-premium-submit-amber">
+              <button type="submit" disabled={creating || uploadingFile} className="auth-submit">
                 {creating ? "Posting..." : "Post (Deletes in 6 hrs)"}
               </button>
             </form>
@@ -259,27 +261,30 @@ export function AssignmentsPage() {
           <p className="muted">Loading live assignments...</p>
         ) : filtered.length === 0 ? (
           <div className="lecture-empty-state">
-            <span className="lecture-empty-icon">⏳</span>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="clock" size={28} />
+            </span>
             <h3>No Live Assignments</h3>
             <p className="muted">
               {searchTerm
                 ? "No posts match your search."
-                : "No active assignments in your college right now. Posts vanish after 6 hours!"}
+                : "No active assignments in your college right now. Posts vanish after 6 hours."}
             </p>
           </div>
         ) : (
           <div className="community-grid">
             {filtered.map((a) => (
-              <article className="assignment-premium-card">
+              <article className="assignment-premium-card" key={a._id}>
                 <div className="assignment-premium-header">
                   <div className="assignment-premium-badges">
-                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                    <div style={{ display: "flex", gap: "8px" }}>
                       <span className="assignment-premium-badge">
                         {a.subject}
                       </span>
                       {a.isGlobal && (
-                        <span className="assignment-premium-badge" style={{ borderColor: "#3b82f6", color: "#60a5fa", background: "rgba(59, 130, 246, 0.15)" }}>
-                          🌐 GLOBAL
+                        <span className="assignment-premium-badge" style={{ display: "inline-flex", alignItems: "center", gap: "4px", borderColor: "rgba(37, 99, 235, 0.3)", color: "var(--accent-primary)", background: "rgba(37, 99, 235, 0.08)" }}>
+                          <PortalIcon name="globe" size={12} />
+                          <span>Global</span>
                         </span>
                       )}
                     </div>
@@ -287,27 +292,30 @@ export function AssignmentsPage() {
                   </div>
                   <h3 className="assignment-premium-title">{a.title}</h3>
                   <p className="assignment-premium-desc">{a.message}</p>
-                  
+
                   <div className="assignment-premium-meta">
                     <span className="assignment-premium-meta-item">
-                      👤 {a.author?.fullName || "Anonymous"}
+                      <PortalIcon name="user" size={13} />
+                      <span>{a.author?.fullName || "Anonymous"}</span>
                     </span>
                     {a.attachmentUrl && (
-                      <span className="assignment-premium-meta-item" style={{ color: "#3b82f6" }}>
-                        📎 Has Attachment
+                      <span className="assignment-premium-meta-item" style={{ color: "var(--accent-primary)" }}>
+                        <PortalIcon name="file" size={13} />
+                        <span>Has attachment</span>
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="assignment-premium-footer">
-                  <span className="assignment-premium-reply-count">
+                  <span className="assignment-premium-reply-count" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {a.replies?.length || 0} Replies
                   </span>
-                  <Link 
+                  <Link
                     to={`/assignments/${a._id}`}
                     className="assignment-premium-action"
                   >
-                    View & Reply →
+                    <span>View &amp; reply</span>
+                    <PortalIcon name="arrow-right" size={14} />
                   </Link>
                 </div>
               </article>
@@ -317,18 +325,11 @@ export function AssignmentsPage() {
       </SectionCard>
 
       {showPremiumModal && (
-        <div style={{
-          position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
-          background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(4px)",
-          display: "flex", justifyContent: "center", alignItems: "center", zIndex: 9999, padding: "1rem"
-        }}>
-          <div style={{
-            width: "100%", maxWidth: "500px", background: "rgba(30, 41, 59, 1)",
-            border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: "16px", overflow: "hidden"
-          }}>
-            <div style={{ padding: "1.5rem", borderBottom: "1px solid rgba(255, 255, 255, 0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ margin: 0, fontSize: "1.25rem", color: "#f8fafc" }}>Premium Access Required</h2>
-              <button onClick={() => setShowPremiumModal(false)} style={{ background: "none", border: "none", color: "var(--color-slate-400-adaptive)", cursor: "pointer", fontSize: "1.5rem" }}>&times;</button>
+        <div className="assignment-premium-modal-overlay">
+          <div className="assignment-premium-modal">
+            <div className="assignment-premium-modal-header">
+              <h2 style={{ margin: 0, fontSize: "1.15rem", color: "var(--glass-text-primary)" }}>Premium Access Required</h2>
+              <button onClick={() => setShowPremiumModal(false)} style={{ background: "none", border: "none", color: "var(--glass-text-muted)", cursor: "pointer", display: "inline-flex", padding: "4px" }} aria-label="Close"><PortalIcon name="x" size={18} /></button>
             </div>
             
             <div style={{ padding: "1.5rem" }}>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useAuth } from "../auth/AuthContext";
 import { apiClient } from "../lib/apiClient";
 import { requestDeletePassword } from "../lib/deleteWithPassword";
@@ -278,8 +279,9 @@ export function MarketplacePage() {
         description="Students, representatives, and admins can list courses for free or paid access."
       >
         {editingId ? (
-          <p style={{ color: "#f59e0b", fontWeight: 600, marginBottom: "0.75rem" }}>
-            ✏️ Editing course — make your changes below and click Update Course.
+          <p style={{ color: "var(--accent-primary)", fontWeight: 500, marginBottom: "12px", display: "flex", alignItems: "center", gap: "8px" }}>
+            <PortalIcon name="edit" size={15} />
+            <span>Editing course — make your changes below and click Update Course.</span>
           </p>
         ) : null}
         <form className="panel-form" onSubmit={handleSubmit}>
@@ -436,25 +438,35 @@ export function MarketplacePage() {
 
             return (
               <article className="marketplace-card-enhanced" key={item._id}>
-                <div className="marketplace-card-accent" style={{ background: "linear-gradient(90deg, #10b981, #059669)" }} />
                 <div className="marketplace-card-body">
                   <div className="marketplace-card-top-row">
-                    <span className="marketplace-card-icon">🛒</span>
-                    <span className="marketplace-type-tag" style={{ background: "rgba(59, 130, 246, 0.1)", color: "#2563eb" }}>
+                    <span className="marketplace-card-icon">
+                      <PortalIcon name="shopping-bag" size={16} />
+                    </span>
+                    <span className="marketplace-type-tag">
                       {getListingLabel(item)}
                     </span>
-                    <span className="marketplace-price-tag">
+                    <span className="marketplace-price-tag" style={{ fontVariantNumeric: "tabular-nums" }}>
                       {item.price > 0 ? `${item.currency} ${item.price}` : "Free"}
                     </span>
                   </div>
                   <h3 className="marketplace-card-title">{item.title}</h3>
                   <p className="muted marketplace-card-desc">{item.description || "No description provided."}</p>
-                  
+
                   <div className="marketplace-card-details">
-                    <span className="marketplace-detail-item">🏷️ Tag: {item.courseTag}</span>
-                    <span className="marketplace-detail-item">👤 Seller: {item.seller?.fullName || "Unknown"}</span>
+                    <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="tag" size={13} />
+                      <span>{item.courseTag}</span>
+                    </span>
+                    <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <PortalIcon name="user" size={13} />
+                      <span>{item.seller?.fullName || "Unknown"}</span>
+                    </span>
                     {item.resourceType === "subscription" ? (
-                      <span className="marketplace-detail-item">⏱️ Duration: {item.subscriptionDurationDays || 30} days</span>
+                      <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                        <PortalIcon name="clock" size={13} />
+                        <span>{item.subscriptionDurationDays || 30} days</span>
+                      </span>
                     ) : null}
                   </div>
                 </div>
@@ -510,27 +522,35 @@ export function MarketplacePage() {
         <div className="marketplace-grid">
           {purchases.map((purchase) => (
             <article className="marketplace-card-enhanced" key={purchase._id}>
-              <div className="marketplace-card-accent" style={{ background: "linear-gradient(90deg, #8b5cf6, #6d28d9)" }} />
               <div className="marketplace-card-body">
                 <div className="marketplace-card-top-row">
-                  <span className="marketplace-card-icon">🛍️</span>
-                  <span className="marketplace-type-tag" style={{ background: "rgba(139, 92, 246, 0.1)", color: "#7c3aed" }}>
+                  <span className="marketplace-card-icon">
+                    <PortalIcon name="shopping-bag" size={16} />
+                  </span>
+                  <span className="marketplace-type-tag">
                     {purchase.purchaseType}
                   </span>
-                  <span className="marketplace-price-tag">
+                  <span className="marketplace-price-tag" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {purchase.amount > 0 ? `${purchase.currency} ${purchase.amount}` : "Free"}
                   </span>
                 </div>
                 <h3 className="marketplace-card-title">{purchase.item?.title || "Course"}</h3>
-                
+
                 <div className="marketplace-card-details">
                   {purchase.purchaseType === "monthly-subscription" ? (
-                    <span className="marketplace-detail-item">
-                      ⏳ Active until: {purchase.accessExpiresAt ? new Date(purchase.accessExpiresAt).toLocaleDateString() : "N/A"}
+                    <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                      <PortalIcon name="clock" size={13} />
+                      <span>Active until: {purchase.accessExpiresAt ? new Date(purchase.accessExpiresAt).toLocaleDateString() : "N/A"}</span>
                     </span>
                   ) : null}
-                  <span className="marketplace-detail-item">👤 Seller: {purchase.seller?.fullName || "Unknown"}</span>
-                  <span className="marketplace-detail-item">🕐 {new Date(purchase.createdAt).toLocaleDateString()}</span>
+                  <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <PortalIcon name="user" size={13} />
+                    <span>{purchase.seller?.fullName || "Unknown"}</span>
+                  </span>
+                  <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                    <PortalIcon name="calendar" size={13} />
+                    <span>{new Date(purchase.createdAt).toLocaleDateString()}</span>
+                  </span>
                 </div>
               </div>
             </article>
@@ -545,24 +565,34 @@ export function MarketplacePage() {
         <div className="marketplace-grid">
           {myItems.map((item) => (
             <article className="marketplace-card-enhanced" key={item._id}>
-              <div className="marketplace-card-accent" style={{ background: "linear-gradient(90deg, #f59e0b, #d97706)" }} />
               <div className="marketplace-card-body">
                 <div className="marketplace-card-top-row">
-                  <span className="marketplace-card-icon">📢</span>
-                  <span className="marketplace-type-tag" style={{ background: "rgba(245, 158, 11, 0.1)", color: "#d97706" }}>
+                  <span className="marketplace-card-icon">
+                    <PortalIcon name="books" size={16} />
+                  </span>
+                  <span className="marketplace-type-tag">
                     {getListingLabel(item)}
                   </span>
-                  <span className="marketplace-price-tag" style={{ background: item.isPublished ? "" : "rgba(239, 68, 68, 0.1)", color: item.isPublished ? "" : "#dc2626" }}>
+                  <span className="marketplace-price-tag" style={!item.isPublished ? { background: "var(--btn-danger-bg)", color: "var(--btn-danger-text)" } : undefined}>
                     {item.isPublished ? "Published" : "Draft"}
                   </span>
                 </div>
                 <h3 className="marketplace-card-title">{item.title}</h3>
-                
+
                 <div className="marketplace-card-details">
-                  <span className="marketplace-detail-item">🏷️ Tag: {item.courseTag}</span>
-                  <span className="marketplace-detail-item">💰 Total: {item.currency} {item.price}</span>
+                  <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <PortalIcon name="tag" size={13} />
+                    <span>{item.courseTag}</span>
+                  </span>
+                  <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                    <PortalIcon name="database" size={13} />
+                    <span>{item.currency} {item.price}</span>
+                  </span>
                   {item.resourceType === "subscription" ? (
-                    <span className="marketplace-detail-item">⏱️ Duration: {item.subscriptionDurationDays || 30} days</span>
+                    <span className="marketplace-detail-item" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontVariantNumeric: "tabular-nums" }}>
+                      <PortalIcon name="clock" size={13} />
+                      <span>{item.subscriptionDurationDays || 30} days</span>
+                    </span>
                   ) : null}
                 </div>
               </div>

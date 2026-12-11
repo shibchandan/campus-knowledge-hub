@@ -1274,13 +1274,14 @@ export function DashboardPage() {
                       onClick={() => setSelectedProfileCourse(prog.id)}
                       style={{
                         cursor: "pointer",
-                        background: selectedProfileCourse === prog.id ? "rgba(255, 207, 124, 0.15)" : "rgba(255, 255, 255, 0.02)",
-                        color: selectedProfileCourse === prog.id ? "#ffcf7c" : "#94a3b8",
-                        border: selectedProfileCourse === prog.id ? "1px solid #ffcf7c" : "1px solid rgba(255, 255, 255, 0.05)",
+                        background: selectedProfileCourse === prog.id ? "var(--btn-primary-bg)" : "var(--glass-bg)",
+                        color: selectedProfileCourse === prog.id ? "var(--btn-primary-text)" : "var(--glass-text-secondary)",
+                        border: selectedProfileCourse === prog.id ? "1px solid var(--btn-primary-bg)" : "1px solid var(--glass-border)",
                         padding: "6px 12px",
                         borderRadius: "8px",
-                        marginRight: "0.5rem",
-                        transition: "all 0.2s ease"
+                        marginRight: "8px",
+                        fontWeight: 500,
+                        transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                       }}
                     >
                       {prog.name}
@@ -1353,19 +1354,12 @@ export function DashboardPage() {
                             href={profile.placementReportUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="notes-focus-chip"
+                            className="action-button neutral"
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
                               gap: "6px",
-                              color: "#ffcf7c",
-                              border: "1px solid rgba(255, 207, 124, 0.3)",
-                              background: "rgba(255, 207, 124, 0.05)",
-                              padding: "6px 12px",
-                              borderRadius: "8px",
-                              fontSize: "0.85rem",
-                              fontWeight: "var(--fw-head)",
-                              transition: "all 0.2s ease"
+                              textDecoration: "none"
                             }}
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

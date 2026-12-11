@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { SectionCard } from "../components/SectionCard";
 import { Breadcrumbs } from "../components/Breadcrumbs";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { getBranchById, getProgramById } from "../features/dashboard/data";
 import { getDynamicBranchById, getDynamicProgramById, groupStructuresIntoPrograms } from "../lib/academicHelpers";
@@ -362,8 +363,8 @@ export function BranchSemesterPage() {
                     </span>
                     <h3>{item.semester}</h3>
                   </div>
-                  <span className={`subject-count-badge${item.subjects.length > 0 ? " active" : ""}`}>
-                    {item.subjects.length > 0 ? `📖 ${item.subjects.length}` : "0"} {item.subjects.length === 1 ? "Subject" : "Subjects"}
+                  <span className={`subject-count-badge${item.subjects.length > 0 ? " active" : ""}`} style={{ fontVariantNumeric: "tabular-nums" }}>
+                    {item.subjects.length} {item.subjects.length === 1 ? "Subject" : "Subjects"}
                   </span>
                 </button>
 
@@ -378,12 +379,14 @@ export function BranchSemesterPage() {
                               to={`/dashboard/${programId}/branch/${branchId}/${item.id}/${subject.id}`}
                             >
                               <div className="subject-card-top">
-                                <span className="subject-card-icon">📖</span>
+                                <span className="subject-card-icon" style={{ display: "inline-flex", color: "var(--glass-text-secondary)" }}>
+                                  <PortalIcon name="books" size={16} />
+                                </span>
                                 <span className="subject-card-name">{subject.name}</span>
                               </div>
                               <div className="subject-card-bottom">
                                 <span className="subject-open-label">Open Resources</span>
-                                <span className="subject-open-arrow">→</span>
+                                <PortalIcon name="arrow-right" size={14} />
                               </div>
                             </Link>
                             {canManageBranch && (
@@ -402,7 +405,10 @@ export function BranchSemesterPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="no-subjects-note">📭 No subjects added for this semester yet.</p>
+                      <p className="no-subjects-note" style={{ fontStyle: "normal", display: "flex", alignItems: "center", gap: "8px" }}>
+                        <PortalIcon name="folder" size={15} />
+                        <span>No subjects added for this semester yet.</span>
+                      </p>
                     )}
                   </div>
                 )}

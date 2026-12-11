@@ -4,6 +4,7 @@ import { apiClient } from "../lib/apiClient";
 import { useLocation } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { useAuth } from "../auth/AuthContext";
+import { PortalIcon } from "./PortalIcons";
 import "./Chatbot.css";
 
 const RobotIcon = ({ className, style }) => (
@@ -217,7 +218,10 @@ export function Chatbot() {
                   </div>
                   {msg.role === "bot" && msg.sources?.length > 0 && (
                     <div className="cb-sources">
-                      <span className="cb-sources-label">📚 Sources used:</span>
+                      <span className="cb-sources-label" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <PortalIcon name="books" size={12} />
+                        <span>Sources</span>
+                      </span>
                       <div className="cb-sources-chips">
                         {msg.sources.map((src, si) => (
                           <a

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
@@ -57,8 +58,10 @@ export function QuizzesPage() {
       <div className="page-stack">
         <SectionCard title="Quiz Arena" variant="hero">
           <div className="lecture-empty-state" style={{ padding: '2rem 0' }}>
-            <span className="lecture-empty-icon">🏛️</span>
-            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.1rem' }}>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="building" size={28} />
+            </span>
+            <p className="muted" style={{ marginBottom: '1.5rem', fontSize: '1.05rem' }}>
               Select a college from the Colleges page to view available quizzes.
             </p>
             <Link to="/colleges" className="action-button approve" style={{ display: 'inline-flex', alignItems: 'center' }}>
@@ -120,8 +123,10 @@ export function QuizzesPage() {
                       navigate("/login");
                     }}
                     type="button"
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                   >
-                    Start Quiz 🔒
+                    <PortalIcon name="lock" size={14} />
+                    <span>Start Quiz</span>
                   </button>
                 )}
               </div>

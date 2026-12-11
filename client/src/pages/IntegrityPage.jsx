@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { apiClient } from "../lib/apiClient";
 
 function getStatusBadgeClass(status) {
@@ -44,7 +45,9 @@ export function IntegrityPage() {
           <p className="muted">Loading integrity reports...</p>
         ) : records.length === 0 ? (
           <div className="lecture-empty-state">
-            <span className="lecture-empty-icon">🛡️</span>
+            <span className="lecture-empty-icon">
+              <PortalIcon name="shield" size={28} />
+            </span>
             <h3>No Reports Found</h3>
             <p className="muted">All resources pass the integrity and plagiarism checks.</p>
           </div>

@@ -3,6 +3,7 @@ import { apiClient } from "../lib/apiClient";
 import { useAuth } from "../auth/AuthContext";
 import { useConfirm } from "../ui/ConfirmContext";
 import { useToast } from "../ui/ToastContext";
+import { PortalIcon } from "../components/PortalIcons";
 
 export function CommunityPage() {
   const { user } = useAuth();
@@ -229,7 +230,7 @@ export function CommunityPage() {
             showError("Payment verification failed.");
           }
         },
-        theme: { color: "#6366f1" }
+        theme: { color: "#2563eb" }
       };
 
       const rzp = new window.Razorpay(options);
@@ -321,7 +322,7 @@ export function CommunityPage() {
   }
 
   function getAvatarColor(name) {
-    const colors = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f43f5e"];
+    const colors = ["#2563eb", "#16a34a", "#d97706", "#0284c7", "#475569", "#dc2626"];
     if (!name) return colors[0];
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
@@ -332,95 +333,94 @@ export function CommunityPage() {
 
   return (
     <div className="page-stack" style={{ height: "calc(100vh - 100px)", display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <h1 style={{ margin: 0 }}>Community Chat</h1>
-          <p className="muted" style={{ margin: 0 }}>Connect with peers in real-time.</p>
+          <p className="muted" style={{ margin: 0 }}>Connect with peers in real time.</p>
         </div>
       </div>
 
-      <div style={{ 
-        display: "flex", 
-        flex: 1, 
-        background: "var(--glass-bg)", 
-        borderRadius: "20px", 
+      <div style={{
+        display: "flex",
+        flex: 1,
+        background: "var(--glass-bg)",
+        borderRadius: "12px",
         border: "1px solid var(--glass-border)",
-        boxShadow: "var(--glass-shadow)",
-        backdropFilter: "blur(16px)",
+        boxShadow: "var(--glass-shadow-sm)",
         overflow: "hidden"
       }}>
-        
+
         {/* LEFT SIDEBAR - Groups */}
-        <div style={{ 
-          width: "320px", 
+        <div style={{
+          width: "320px",
           borderRight: "1px solid var(--glass-border)",
           display: "flex",
           flexDirection: "column",
-          background: "rgba(15, 23, 42, 0.4)"
+          background: "var(--glass-bg-subtle)"
         }}>
-          <div style={{ padding: "1.25rem", borderBottom: "1px solid var(--glass-border)", display: "flex", gap: "0.5rem" }}>
-            <button onClick={() => setShowCreateModal(true)} className="glowing-btn primary small" style={{ flex: 1, padding: "0.6rem 0" }}>
-              + Create
+          <div style={{ padding: "16px", borderBottom: "1px solid var(--glass-border)", display: "flex", gap: "8px" }}>
+            <button onClick={() => setShowCreateModal(true)} className="action-button approve" style={{ flex: 1 }}>
+              Create
             </button>
-            <button onClick={() => setShowJoinModal(true)} className="glowing-btn secondary small" style={{ flex: 1, padding: "0.6rem 0" }}>
+            <button onClick={() => setShowJoinModal(true)} className="action-button neutral" style={{ flex: 1 }}>
               Join Link
             </button>
           </div>
 
-          <div style={{ flex: 1, overflowY: "auto", padding: "1rem", overflowX: "hidden", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <div style={{ flex: 1, overflowY: "auto", padding: "12px", overflowX: "hidden", display: "flex", flexDirection: "column", gap: "4px" }}>
             {loadingGroups ? (
-              <p className="muted" style={{ textAlign: "center", marginTop: "1rem" }}>Loading groups...</p>
+              <p className="muted" style={{ textAlign: "center", marginTop: "16px" }}>Loading groups...</p>
             ) : groups.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "2rem 1rem", opacity: 0.7 }}>
-                <span style={{ fontSize: "2.5rem", display: "block", marginBottom: "1rem" }}>👥</span>
-                <p className="muted" style={{ fontSize: "0.9rem" }}>No groups yet. Create or join one!</p>
+              <div style={{ textAlign: "center", padding: "32px 16px" }}>
+                <span style={{ display: "inline-flex", justifyContent: "center", marginBottom: "12px", color: "var(--glass-text-muted)" }}>
+                  <PortalIcon name="users" size={28} />
+                </span>
+                <p className="muted" style={{ fontSize: "0.875rem", margin: 0 }}>No groups yet. Create or join one to get started.</p>
               </div>
             ) : (
               groups.map(g => {
                 const isActive = activeGroup?._id === g._id;
                 const avatarColor = getAvatarColor(g.name);
-                
+
                 return (
-                  <div 
+                  <div
                     key={g._id}
                     onClick={() => setActiveGroup(g)}
                     style={{
-                      padding: "1rem",
-                      borderRadius: "14px",
+                      padding: "12px 16px",
+                      borderRadius: "10px",
                       cursor: "pointer",
-                      background: isActive ? "linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0.05))" : "transparent",
-                      borderLeft: isActive ? "4px solid #6366f1" : "4px solid transparent",
-                      border: isActive ? "1px solid rgba(99, 102, 241, 0.2)" : "1px solid transparent",
+                      background: isActive ? "var(--glass-bg-active)" : "transparent",
+                      border: isActive ? "1px solid var(--glass-border-strong)" : "1px solid transparent",
                       display: "flex",
                       alignItems: "center",
-                      gap: "1rem",
-                      transition: "all 0.25s ease"
+                      gap: "12px",
+                      transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
                     }}
                     onMouseEnter={(e) => {
-                      if(!isActive) e.currentTarget.style.background = "rgba(255,255,255,0.03)";
+                      if (!isActive) e.currentTarget.style.background = "var(--glass-bg-hover)";
                     }}
                     onMouseLeave={(e) => {
-                      if(!isActive) e.currentTarget.style.background = "transparent";
+                      if (!isActive) e.currentTarget.style.background = "transparent";
                     }}
                   >
                     <div style={{
                       minWidth: "40px",
                       height: "40px",
-                      borderRadius: "50%",
+                      borderRadius: "10px",
                       background: avatarColor,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      color: "white",
-                      fontWeight: "bold",
-                      fontSize: "1rem",
-                      boxShadow: isActive ? `0 0 15px ${avatarColor}80` : "none"
+                      color: "#ffffff",
+                      fontWeight: 600,
+                      fontSize: "0.9rem"
                     }}>
                       {getInitials(g.name)}
                     </div>
                     <div style={{ flex: 1, overflow: "hidden" }}>
-                      <strong style={{ display: "block", color: isActive ? "#818cf8" : "var(--color-text-primary)", fontSize: "1.05rem", marginBottom: "4px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</strong>
-                      {g.description && <span className="muted" style={{ fontSize: "0.85rem", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.description}</span>}
+                      <strong style={{ display: "block", color: "var(--glass-text-primary)", fontSize: "0.95rem", fontWeight: 600, marginBottom: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.name}</strong>
+                      {g.description && <span className="muted" style={{ fontSize: "0.8rem", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{g.description}</span>}
                     </div>
                   </div>
                 );
@@ -434,49 +434,52 @@ export function CommunityPage() {
           {activeGroup ? (
             <>
               {/* Chat Header */}
-              <div style={{ padding: "1.25rem 2rem", borderBottom: "1px solid var(--glass-border)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(15, 23, 42, 0.3)", backdropFilter: "blur(12px)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+              <div style={{ padding: "16px 24px", borderBottom: "1px solid var(--glass-border)", display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--glass-bg-subtle)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                   <div style={{
-                      width: "48px", height: "48px", borderRadius: "12px",
-                      background: getAvatarColor(activeGroup.name), display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "white", fontWeight: "bold", fontSize: "1.2rem", boxShadow: "0 4px 10px rgba(0,0,0,0.2)"
-                    }}>
+                    width: "44px", height: "44px", borderRadius: "10px",
+                    background: getAvatarColor(activeGroup.name), display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "#ffffff", fontWeight: 600, fontSize: "1rem"
+                  }}>
                     {getInitials(activeGroup.name)}
                   </div>
                   <div>
-                    <strong style={{ fontSize: "1.35rem", color: "#f8fafc", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <strong style={{ fontSize: "1.1rem", color: "var(--glass-text-primary)", fontWeight: 600, display: "flex", alignItems: "center", gap: "8px" }}>
                       {activeGroup.name}
-                      {activeGroup.onlyAdminsCanMessage && <span style={{ fontSize: "0.8rem", background: "rgba(245, 158, 11, 0.2)", color: "#fbd38d", padding: "0.1rem 0.5rem", borderRadius: "10px", border: "1px solid rgba(245, 158, 11, 0.3)", letterSpacing: "0" }}>Read Only</span>}
+                      {activeGroup.onlyAdminsCanMessage && <span style={{ fontSize: "0.75rem", background: "rgba(217, 119, 6, 0.12)", color: "#d97706", padding: "2px 8px", borderRadius: "6px", border: "1px solid rgba(217, 119, 6, 0.25)", fontWeight: 500 }}>Read Only</span>}
                     </strong>
-                    <p className="muted" style={{ margin: 0, fontSize: "0.85rem", marginTop: "4px" }}>
+                    <p className="muted" style={{ margin: 0, fontSize: "0.8rem", marginTop: "2px", fontVariantNumeric: "tabular-nums" }}>
                       {activeGroup.members?.length || 1} / {activeGroup.maxCapacity || 256} members
                     </p>
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                   {user?.id === activeGroup.createdBy && (
-                    <button onClick={() => setShowUpgradeModal(true)} className="glowing-btn primary small">
+                    <button onClick={() => setShowUpgradeModal(true)} className="action-button approve">
                       Upgrade capacity
                     </button>
                   )}
-                  <div style={{ background: "var(--glass-bg)", border: "1px solid var(--glass-border)", padding: "0.5rem 1rem", borderRadius: "8px" }}>
-                    <span className="muted" style={{ fontSize: "0.8rem", marginRight: "0.5rem" }}>Invite code:</span>
-                    <strong style={{ color: "var(--glass-text-primary)", fontVariantNumeric: "tabular-nums" }}>{activeGroup.inviteCode}</strong>
+                  <div style={{ background: "var(--glass-bg)", border: "1px solid var(--glass-border)", padding: "6px 12px", borderRadius: "8px" }}>
+                    <span className="muted" style={{ fontSize: "0.8rem", marginRight: "6px" }}>Invite code:</span>
+                    <strong style={{ color: "var(--glass-text-primary)", fontVariantNumeric: "tabular-nums", fontSize: "0.85rem" }}>{activeGroup.inviteCode}</strong>
                   </div>
-                  <button onClick={() => setShowSettingsModal(true)} className="action-button neutral" style={{ padding: "0.5rem 1rem", borderRadius: "8px", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    Settings & members
+                  <button onClick={() => setShowSettingsModal(true)} className="action-button neutral" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                    <PortalIcon name="settings" size={14} />
+                    <span>Settings &amp; members</span>
                   </button>
                 </div>
               </div>
 
               {/* Messages Area */}
-              <div style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "2rem", display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
                 {loadingMessages ? (
                   <p className="muted" style={{ textAlign: "center" }}>Loading messages...</p>
                 ) : messages.length === 0 ? (
                   <div style={{ margin: "auto", textAlign: "center" }}>
-                    <span style={{ fontSize: "3rem" }}>👋</span>
-                    <p className="muted" style={{ marginTop: "1rem", fontSize: "1.1rem" }}>Be the first to say hello in {activeGroup.name}!</p>
+                    <span style={{ display: "inline-flex", color: "var(--glass-text-muted)", marginBottom: "12px" }}>
+                      <PortalIcon name="message" size={28} />
+                    </span>
+                    <p className="muted" style={{ margin: 0, fontSize: "0.95rem" }}>Start the conversation in {activeGroup.name}.</p>
                   </div>
                 ) : (
                   messages.map(msg => {
@@ -485,42 +488,38 @@ export function CommunityPage() {
                     return (
                       <div key={msg._id} style={{ alignSelf: isMine ? "flex-end" : "flex-start", maxWidth: "75%", display: "flex", flexDirection: "column" }}>
                         {!isMine && (
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginLeft: "0.75rem", marginBottom: "0.4rem" }}>
-                            <span className="muted" style={{ fontSize: "0.8rem", textTransform: "uppercase", letterSpacing: "0.5px", color: isAdmin ? "#fbd38d" : "var(--color-slate-400-adaptive)" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "4px", marginBottom: "4px" }}>
+                            <span className="muted" style={{ fontSize: "0.78rem", fontWeight: 500, color: isAdmin ? "var(--glass-text-primary)" : "var(--glass-text-secondary)" }}>
                               {msg.sender?.fullName || "Anonymous"}
                             </span>
-                            {isAdmin && <span style={{ fontSize: "0.7rem", background: "rgba(245, 158, 11, 0.2)", border: "1px solid rgba(245, 158, 11, 0.4)", color: "#fbd38d", padding: "0.1rem 0.4rem", borderRadius: "10px" }}>Admin</span>}
+                            {isAdmin && <span style={{ fontSize: "0.7rem", background: "var(--glass-bg-subtle)", border: "1px solid var(--glass-border)", color: "var(--glass-text-secondary)", padding: "1px 6px", borderRadius: "4px" }}>Admin</span>}
                           </div>
                         )}
-                        <div className="message-bubble" style={{ 
-                          background: isMine ? "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)" : "rgba(30, 41, 59, 0.7)",
-                          color: isMine ? "white" : "#f1f5f9",
-                          padding: "0.85rem 1.25rem",
-                          borderRadius: isMine ? "20px 20px 4px 20px" : "20px 20px 20px 4px",
-                          border: isMine ? "none" : "1px solid rgba(255, 255, 255, 0.08)",
-                          boxShadow: isMine ? "0 4px 12px rgba(99, 102, 241, 0.25)" : "0 4px 12px rgba(0, 0, 0, 0.15)",
-                          position: "relative",
-                          backdropFilter: isMine ? "none" : "blur(12px)"
+                        <div className="message-bubble" style={{
+                          background: isMine ? "var(--color-primary)" : "var(--glass-bg-subtle)",
+                          color: isMine ? "#ffffff" : "var(--glass-text-primary)",
+                          padding: "12px 16px",
+                          borderRadius: isMine ? "12px 12px 4px 12px" : "12px 12px 12px 4px",
+                          border: isMine ? "none" : "1px solid var(--glass-border)",
+                          position: "relative"
                         }}>
-                          <p style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: "0.95rem", lineHeight: 1.5 }}>{msg.text}</p>
-                          
+                          <p style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: "0.9375rem", lineHeight: 1.5 }}>{msg.text}</p>
+
                           {/* Reactions Display */}
                           {msg.reactions && msg.reactions.length > 0 && (
-                            <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+                            <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", marginTop: "8px" }}>
                               {msg.reactions.map(r => (
-                                <button 
-                                  key={r.emoji} 
+                                <button
+                                  key={r.emoji}
                                   onClick={() => handleReact(msg._id, r.emoji)}
-                                  style={{ 
-                                    background: r.users.includes(user?.id) ? (isMine ? "rgba(255,255,255,0.25)" : "rgba(99, 102, 241, 0.2)") : "rgba(0,0,0,0.2)",
-                                    border: r.users.includes(user?.id) && !isMine ? "1px solid rgba(99, 102, 241, 0.4)" : "1px solid transparent", 
-                                    borderRadius: "16px", padding: "0.25rem 0.6rem",
-                                    fontSize: "0.8rem", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.3rem",
-                                    color: isMine ? "white" : (r.users.includes(user?.id) ? "#818cf8" : "#cbd5e1"),
-                                    transition: "transform 0.1s"
+                                  style={{
+                                    background: r.users.includes(user?.id) ? (isMine ? "rgba(255,255,255,0.2)" : "var(--glass-bg-active)") : "rgba(0,0,0,0.12)",
+                                    border: r.users.includes(user?.id) && !isMine ? "1px solid var(--glass-border-strong)" : "1px solid transparent",
+                                    borderRadius: "6px", padding: "2px 8px",
+                                    fontSize: "0.78rem", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px",
+                                    color: isMine ? "#ffffff" : "var(--glass-text-primary)",
+                                    fontVariantNumeric: "tabular-nums"
                                   }}
-                                  onMouseDown={(e) => e.currentTarget.style.transform = "scale(0.95)"}
-                                  onMouseUp={(e) => e.currentTarget.style.transform = "scale(1)"}
                                 >
                                   <span>{r.emoji}</span>
                                   <span>{r.users.length}</span>
@@ -530,14 +529,14 @@ export function CommunityPage() {
                           )}
 
                           {/* Quick React Bar (Hover) */}
-                          <div className="quick-react" style={{ 
-                            position: "absolute", bottom: "-35px", right: isMine ? "0" : "auto", left: isMine ? "auto" : "0",
-                            background: "rgba(15, 23, 42, 0.95)", border: "1px solid rgba(255, 255, 255, 0.15)", borderRadius: "24px",
-                            padding: "0.4rem 0.8rem", display: "flex", gap: "0.5rem", opacity: 0, transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                            backdropFilter: "blur(12px)", zIndex: 10, boxShadow: "0 8px 16px rgba(0,0,0,0.3)", transform: "translateY(5px)"
+                          <div className="quick-react" style={{
+                            position: "absolute", bottom: "-36px", right: isMine ? "0" : "auto", left: isMine ? "auto" : "0",
+                            background: "var(--glass-bg)", border: "1px solid var(--glass-border-strong)", borderRadius: "8px",
+                            padding: "4px 8px", display: "flex", gap: "8px", opacity: 0, transition: "opacity 150ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            zIndex: 10, boxShadow: "var(--glass-shadow-md)"
                           }}>
-                            {["👍", "❤️", "😂", "🚀", "👀"].map(emoji => (
-                              <span key={emoji} onClick={() => handleReact(msg._id, emoji)} style={{ cursor: "pointer", fontSize: "1.1rem", transition: "transform 0.15s" }} onMouseEnter={(e)=>e.target.style.transform="scale(1.3)"} onMouseLeave={(e)=>e.target.style.transform="scale(1)"}>{emoji}</span>
+                            {["👍", "❤️", "😂", "👏", "👀"].map(emoji => (
+                              <span key={emoji} onClick={() => handleReact(msg._id, emoji)} style={{ cursor: "pointer", fontSize: "1rem" }}>{emoji}</span>
                             ))}
                           </div>
                         </div>
@@ -550,42 +549,34 @@ export function CommunityPage() {
 
               {/* Chat Input */}
               {activeGroup.onlyAdminsCanMessage && activeGroup.createdBy !== user?.id ? (
-                <div style={{ padding: "1.5rem", background: "rgba(15, 23, 42, 0.4)", borderTop: "1px solid var(--glass-border)", textAlign: "center", backdropFilter: "blur(12px)" }}>
-                  <span style={{ fontSize: "1.5rem", display: "block", marginBottom: "0.5rem" }}>🔒</span>
-                  <p className="muted" style={{ margin: 0 }}>Only the Admin can send messages in this group.</p>
+                <div style={{ padding: "20px", background: "var(--glass-bg-subtle)", borderTop: "1px solid var(--glass-border)", textAlign: "center" }}>
+                  <span style={{ display: "inline-flex", marginBottom: "6px", color: "var(--glass-text-muted)" }}>
+                    <PortalIcon name="lock" size={18} />
+                  </span>
+                  <p className="muted" style={{ margin: 0 }}>Only the admin can send messages in this group.</p>
                 </div>
               ) : (
-                <div style={{ padding: "1.25rem 2rem", background: "rgba(15, 23, 42, 0.4)", borderTop: "1px solid var(--glass-border)", backdropFilter: "blur(12px)" }}>
-                  <form onSubmit={handleSendMessage} style={{ display: "flex", gap: "1rem" }}>
-                    <input 
-                      type="text" 
+                <div style={{ padding: "16px 24px", background: "var(--glass-bg-subtle)", borderTop: "1px solid var(--glass-border)" }}>
+                  <form onSubmit={handleSendMessage} style={{ display: "flex", gap: "12px" }}>
+                    <input
+                      type="text"
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
-                      placeholder={`Message ${activeGroup.name}...`}
+                      placeholder={`Message ${activeGroup.name}`}
                       style={{
-                        flex: 1, padding: "1rem 1.5rem", borderRadius: "99px",
-                        border: "1px solid rgba(255, 255, 255, 0.12)", 
-                        background: "linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01))",
-                        color: "#f8fafc", outline: "none", fontSize: "1rem",
-                        boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.2)",
-                        transition: "all 0.3s"
-                      }}
-                      onFocus={(e) => {
-                        e.target.style.borderColor = "rgba(129, 140, 248, 0.8)";
-                        e.target.style.boxShadow = "0 0 0 3px rgba(99, 102, 241, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.1)";
-                      }}
-                      onBlur={(e) => {
-                        e.target.style.borderColor = "rgba(255, 255, 255, 0.12)";
-                        e.target.style.boxShadow = "inset 0 2px 4px rgba(0, 0, 0, 0.2)";
+                        flex: 1, padding: "10px 16px", borderRadius: "8px",
+                        border: "1px solid var(--glass-border)",
+                        background: "var(--glass-bg)",
+                        color: "var(--glass-text-primary)", outline: "none", fontSize: "0.9375rem"
                       }}
                     />
-                    <button 
-                      type="submit" 
+                    <button
+                      type="submit"
                       disabled={sending || !messageText.trim()}
-                      className="glowing-btn primary"
+                      className="auth-submit"
                       style={{
-                        padding: "0 2rem", borderRadius: "99px", fontWeight: "600", opacity: (!messageText.trim() || sending) ? 0.5 : 1,
-                        fontSize: "1rem"
+                        padding: "0 20px", width: "auto", marginTop: 0,
+                        opacity: (!messageText.trim() || sending) ? 0.5 : 1
                       }}
                     >
                       Send
@@ -595,16 +586,16 @@ export function CommunityPage() {
               )}
             </>
           ) : (
-            <div style={{ margin: "auto", textAlign: "center", opacity: 0.8 }}>
-              <div style={{ 
-                width: "120px", height: "120px", borderRadius: "50%", background: "rgba(99, 102, 241, 0.1)", 
-                display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem auto",
-                border: "1px solid rgba(99, 102, 241, 0.2)", boxShadow: "0 0 40px rgba(99, 102, 241, 0.1)"
+            <div style={{ margin: "auto", textAlign: "center", padding: "32px" }}>
+              <div style={{
+                width: "64px", height: "64px", borderRadius: "14px", background: "var(--glass-bg-subtle)",
+                display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px auto",
+                border: "1px solid var(--glass-border)", color: "var(--glass-text-secondary)"
               }}>
-                <span style={{ fontSize: "4rem" }}>💬</span>
+                <PortalIcon name="message" size={28} />
               </div>
-              <h2 style={{ color: "#f8fafc", marginBottom: "0.5rem" }}>Your Campus Communities</h2>
-              <p className="muted" style={{ maxWidth: "350px", margin: "0 auto", lineHeight: 1.6 }}>Select a group from the sidebar to start chatting, or create a new one to invite your classmates.</p>
+              <h2 style={{ color: "var(--glass-text-primary)", marginBottom: "8px" }}>Campus Communities</h2>
+              <p className="muted" style={{ maxWidth: "360px", margin: "0 auto", lineHeight: 1.5 }}>Select a group from the sidebar to start chatting, or create a new one to invite classmates.</p>
             </div>
           )}
         </div>
@@ -612,22 +603,22 @@ export function CommunityPage() {
 
       {/* CREATE MODAL */}
       {showCreateModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", backdropFilter: "blur(5px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: "100%", maxWidth: "450px", background: "var(--bg-panel)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", padding: "2rem", borderRadius: "16px" }}>
-            <h2 style={{ marginTop: 0, fontSize: "1.5rem", color: "white" }}>Create a New Group</h2>
-            <p className="muted" style={{ marginBottom: "1.5rem" }}>Start a study group, club, or batch chat.</p>
-            <form onSubmit={handleCreateGroup} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div style={{ width: "100%", maxWidth: "440px", background: "var(--glass-bg)", border: "1px solid var(--glass-border)", boxShadow: "var(--glass-shadow-lg)", padding: "24px", borderRadius: "14px" }}>
+            <h2 style={{ marginTop: 0, fontSize: "1.25rem", color: "var(--glass-text-primary)" }}>Create a New Group</h2>
+            <p className="muted" style={{ marginBottom: "20px" }}>Start a study group, club, or batch chat.</p>
+            <form onSubmit={handleCreateGroup} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ display: "block", marginBottom: "0.5rem", fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)" }}>Group Name *</label>
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "0.85rem", color: "var(--glass-text-secondary)" }}>Group Name *</label>
                 <input required type="text" value={newGroupName} onChange={e=>setNewGroupName(e.target.value)} placeholder="e.g. CS Study Group" className="auth-input" style={{ width: "100%" }} />
               </div>
               <div>
-                <label style={{ display: "block", marginBottom: "0.5rem", fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)" }}>Description (Optional)</label>
-                <input type="text" value={newGroupDesc} onChange={e=>setNewGroupDesc(e.target.value)} placeholder="What is this group about?" className="auth-input" style={{ width: "100%" }} />
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "0.85rem", color: "var(--glass-text-secondary)" }}>Description (optional)</label>
+                <input type="text" value={newGroupDesc} onChange={e=>setNewGroupDesc(e.target.value)} placeholder="What is this group about" className="auth-input" style={{ width: "100%" }} />
               </div>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
-                <button type="button" onClick={() => setShowCreateModal(false)} className="action-button neutral" style={{ flex: 1, padding: "0.75rem" }}>Cancel</button>
-                <button type="submit" className="glowing-btn primary" style={{ flex: 1, padding: "0.75rem" }}>Create Group</button>
+              <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
+                <button type="button" onClick={() => setShowCreateModal(false)} className="action-button neutral" style={{ flex: 1 }}>Cancel</button>
+                <button type="submit" className="action-button approve" style={{ flex: 1 }}>Create Group</button>
               </div>
             </form>
           </div>
@@ -636,18 +627,18 @@ export function CommunityPage() {
 
       {/* JOIN MODAL */}
       {showJoinModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", backdropFilter: "blur(5px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: "100%", maxWidth: "450px", background: "var(--bg-panel)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", padding: "2rem", borderRadius: "16px" }}>
-            <h2 style={{ marginTop: 0, fontSize: "1.5rem", color: "white" }}>Join via Invite Code</h2>
-            <p className="muted" style={{ marginBottom: "1.5rem" }}>Paste the 8-character code shared by the group Admin.</p>
-            <form onSubmit={handleJoinGroup} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div style={{ width: "100%", maxWidth: "440px", background: "var(--glass-bg)", border: "1px solid var(--glass-border)", boxShadow: "var(--glass-shadow-lg)", padding: "24px", borderRadius: "14px" }}>
+            <h2 style={{ marginTop: 0, fontSize: "1.25rem", color: "var(--glass-text-primary)" }}>Join via Invite Code</h2>
+            <p className="muted" style={{ marginBottom: "20px" }}>Paste the 8-character code shared by the group admin.</p>
+            <form onSubmit={handleJoinGroup} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ display: "block", marginBottom: "0.5rem", fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)" }}>Invite Code *</label>
-                <input required type="text" value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} placeholder="e.g. A1B2C3D4" className="auth-input" style={{ width: "100%", textTransform: "uppercase", letterSpacing: "2px", textAlign: "center", fontWeight: "bold" }} maxLength={8} />
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "0.85rem", color: "var(--glass-text-secondary)" }}>Invite Code *</label>
+                <input required type="text" value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} placeholder="e.g. A1B2C3D4" className="auth-input" style={{ width: "100%", textTransform: "uppercase", letterSpacing: "2px", textAlign: "center", fontWeight: 600, fontVariantNumeric: "tabular-nums" }} maxLength={8} />
               </div>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
-                <button type="button" onClick={() => setShowJoinModal(false)} className="action-button neutral" style={{ flex: 1, padding: "0.75rem" }}>Cancel</button>
-                <button type="submit" className="glowing-btn secondary" style={{ flex: 1, padding: "0.75rem" }}>Join Group</button>
+              <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
+                <button type="button" onClick={() => setShowJoinModal(false)} className="action-button neutral" style={{ flex: 1 }}>Cancel</button>
+                <button type="submit" className="action-button approve" style={{ flex: 1 }}>Join Group</button>
               </div>
             </form>
           </div>
@@ -656,17 +647,17 @@ export function CommunityPage() {
 
       {/* UPGRADE MODAL */}
       {showUpgradeModal && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", backdropFilter: "blur(5px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: "100%", maxWidth: "450px", background: "var(--bg-panel)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", padding: "2rem", borderRadius: "16px" }}>
-            <h2 style={{ marginTop: 0, fontSize: "1.5rem", color: "white" }}>Upgrade Group Capacity</h2>
-            <p className="muted" style={{ marginBottom: "1.5rem" }}>Expand your group's maximum size. Extra slots cost ₹25 per 100 members.</p>
-            <form onSubmit={handleUpgradeCheckout} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div style={{ width: "100%", maxWidth: "440px", background: "var(--glass-bg)", border: "1px solid var(--glass-border)", boxShadow: "var(--glass-shadow-lg)", padding: "24px", borderRadius: "14px" }}>
+            <h2 style={{ marginTop: 0, fontSize: "1.25rem", color: "var(--glass-text-primary)" }}>Upgrade Group Capacity</h2>
+            <p className="muted" style={{ marginBottom: "20px" }}>Expand your group's maximum size. Extra slots cost ₹25 per 100 members.</p>
+            <form onSubmit={handleUpgradeCheckout} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
-                <label style={{ display: "block", marginBottom: "0.5rem", fontSize: "0.9rem", color: "var(--color-slate-400-adaptive)" }}>Extra Member Slots</label>
-                <select 
-                  className="auth-input" 
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "0.85rem", color: "var(--glass-text-secondary)" }}>Extra Member Slots</label>
+                <select
+                  className="auth-input"
                   style={{ width: "100%" }}
-                  value={upgradeSlots} 
+                  value={upgradeSlots}
                   onChange={e => setUpgradeSlots(Number(e.target.value))}
                 >
                   <option value={100}>+100 Slots (₹25)</option>
@@ -675,9 +666,9 @@ export function CommunityPage() {
                   <option value={1000}>+1000 Slots (₹250)</option>
                 </select>
               </div>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "1.5rem" }}>
-                <button type="button" onClick={() => setShowUpgradeModal(false)} className="action-button neutral" style={{ flex: 1, padding: "0.75rem" }}>Cancel</button>
-                <button type="submit" className="glowing-btn primary" style={{ flex: 1, padding: "0.75rem" }}>Pay ₹{ (upgradeSlots / 100) * 25 }</button>
+              <div style={{ display: "flex", gap: "12px", marginTop: "8px" }}>
+                <button type="button" onClick={() => setShowUpgradeModal(false)} className="action-button neutral" style={{ flex: 1 }}>Cancel</button>
+                <button type="submit" className="action-button approve" style={{ flex: 1 }}>Pay ₹{ (upgradeSlots / 100) * 25 }</button>
               </div>
             </form>
           </div>
@@ -686,69 +677,72 @@ export function CommunityPage() {
 
       {/* SETTINGS MODAL */}
       {showSettingsModal && activeGroup && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", backdropFilter: "blur(5px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ width: "100%", maxWidth: "500px", background: "var(--bg-panel)", border: "1px solid rgba(255,255,255,0.1)", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)", padding: "2rem", borderRadius: "20px", maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
-            
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.5rem" }}>
-              <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+          <div style={{ width: "100%", maxWidth: "500px", background: "var(--glass-bg)", border: "1px solid var(--glass-border)", boxShadow: "var(--glass-shadow-lg)", padding: "24px", borderRadius: "16px", maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px" }}>
+              <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
                 <div style={{
-                      width: "60px", height: "60px", borderRadius: "16px",
-                      background: getAvatarColor(activeGroup.name), display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "white", fontWeight: "bold", fontSize: "1.5rem", boxShadow: "0 4px 15px rgba(0,0,0,0.3)"
-                    }}>
-                    {getInitials(activeGroup.name)}
+                  width: "52px", height: "52px", borderRadius: "12px",
+                  background: getAvatarColor(activeGroup.name), display: "flex", alignItems: "center", justifyContent: "center",
+                  color: "#ffffff", fontWeight: 600, fontSize: "1.25rem"
+                }}>
+                  {getInitials(activeGroup.name)}
                 </div>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: "1.5rem", color: "white" }}>Group Settings</h2>
-                  <p className="muted" style={{ margin: 0, marginTop: "0.25rem" }}>{activeGroup.name}</p>
+                  <h2 style={{ margin: 0, fontSize: "1.25rem", color: "var(--glass-text-primary)" }}>Group Settings</h2>
+                  <p className="muted" style={{ margin: "2px 0 0" }}>{activeGroup.name}</p>
                 </div>
               </div>
-              <button onClick={() => setShowSettingsModal(false)} style={{ background: "transparent", border: "none", color: "var(--color-slate-400-adaptive)", cursor: "pointer", fontSize: "1.5rem", padding: "0.5rem" }}>✖</button>
+              <button onClick={() => setShowSettingsModal(false)} aria-label="Close" style={{ background: "transparent", border: "none", color: "var(--glass-text-muted)", cursor: "pointer", padding: "6px", display: "inline-flex" }}>
+                <PortalIcon name="x" size={18} />
+              </button>
             </div>
 
-            <div style={{ overflowY: "auto", paddingRight: "0.5rem", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              
+            <div style={{ overflowY: "auto", paddingRight: "4px", display: "flex", flexDirection: "column", gap: "16px" }}>
+
               {user?.id === activeGroup.createdBy && (
-                <div style={{ padding: "1.25rem", background: "rgba(255,255,255,0.03)", borderRadius: "12px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid rgba(255,255,255,0.05)" }}>
+                <div className="surface-inset-box" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: "1.05rem", color: "white" }}>Restrict Messaging</h3>
-                    <p className="muted" style={{ margin: 0, fontSize: "0.85rem", marginTop: "4px" }}>Only the Admin can send messages.</p>
+                    <h3 style={{ margin: 0, fontSize: "1rem", color: "var(--glass-text-primary)" }}>Restrict Messaging</h3>
+                    <p className="muted" style={{ margin: "4px 0 0", fontSize: "0.85rem" }}>Only the admin can send messages.</p>
                   </div>
-                  <label style={{ position: "relative", display: "inline-block", width: "50px", height: "28px" }}>
+                  <label style={{ position: "relative", display: "inline-block", width: "48px", height: "26px" }}>
                     <input type="checkbox" checked={activeGroup.onlyAdminsCanMessage || false} onChange={handleToggleRestriction} style={{ opacity: 0, width: 0, height: 0 }} />
-                    <span style={{ position: "absolute", cursor: "pointer", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: activeGroup.onlyAdminsCanMessage ? "#6366f1" : "#475569", transition: ".4s", borderRadius: "34px", boxShadow: "inset 0 2px 4px rgba(0,0,0,0.2)" }}>
-                      <span style={{ position: "absolute", content: "''", height: "20px", width: "20px", left: activeGroup.onlyAdminsCanMessage ? "26px" : "4px", bottom: "4px", backgroundColor: "white", transition: ".4s", borderRadius: "50%", boxShadow: "0 2px 5px rgba(0,0,0,0.3)" }}></span>
+                    <span style={{ position: "absolute", cursor: "pointer", inset: 0, backgroundColor: activeGroup.onlyAdminsCanMessage ? "var(--color-primary)" : "var(--glass-border-strong)", transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1)", borderRadius: "9999px" }}>
+                      <span style={{ position: "absolute", height: "20px", width: "20px", left: activeGroup.onlyAdminsCanMessage ? "24px" : "3px", bottom: "3px", backgroundColor: "#ffffff", transition: "left 150ms cubic-bezier(0.22, 1, 0.36, 1)", borderRadius: "50%" }}></span>
                     </span>
                   </label>
                 </div>
               )}
-              
-              <div style={{ padding: "1.25rem", background: "rgba(255,255,255,0.03)", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.05)" }}>
-                <h3 style={{ marginTop: 0, fontSize: "1.05rem", color: "white", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  Members <span style={{ background: "rgba(99, 102, 241, 0.2)", color: "#818cf8", padding: "0.1rem 0.5rem", borderRadius: "10px", fontSize: "0.85rem" }}>{groupMembers.length}</span>
+
+              <div className="surface-inset-box">
+                <h3 style={{ marginTop: 0, fontSize: "1rem", color: "var(--glass-text-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span>Members</span>
+                  <span style={{ background: "var(--glass-bg)", border: "1px solid var(--glass-border)", color: "var(--glass-text-secondary)", padding: "2px 8px", borderRadius: "6px", fontSize: "0.78rem", fontVariantNumeric: "tabular-nums" }}>{groupMembers.length}</span>
                 </h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "1rem", maxHeight: "250px", overflowY: "auto" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "12px", maxHeight: "250px", overflowY: "auto" }}>
                   {groupMembers.map(m => (
-                    <div key={m._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.75rem", background: "rgba(255,255,255,0.02)", borderRadius: "10px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                        <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: getAvatarColor(m.fullName), display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "bold", fontSize: "0.9rem" }}>
+                    <div key={m._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: "var(--glass-bg)", border: "1px solid var(--glass-border)", borderRadius: "8px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                        <div style={{ width: "36px", height: "36px", borderRadius: "8px", background: getAvatarColor(m.fullName), display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontWeight: 600, fontSize: "0.85rem" }}>
                           {getInitials(m.fullName)}
                         </div>
                         <div>
-                          <span style={{ display: "block", fontSize: "0.95rem", color: "white" }}>
-                            {m.fullName} {m._id === user?.id && <span style={{ color: "var(--color-slate-400-adaptive)" }}>(You)</span>}
+                          <span style={{ display: "block", fontSize: "0.9rem", color: "var(--glass-text-primary)", fontWeight: 500 }}>
+                            {m.fullName} {m._id === user?.id && <span className="muted">(You)</span>}
                           </span>
                           <span className="muted" style={{ fontSize: "0.8rem" }}>{m.email}</span>
                         </div>
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         {m._id === activeGroup.createdBy && (
-                          <span style={{ fontSize: "0.75rem", background: "rgba(245, 158, 11, 0.15)", border: "1px solid rgba(245, 158, 11, 0.3)", color: "#fbd38d", padding: "0.2rem 0.6rem", borderRadius: "20px", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                            <span>👑</span> Admin
+                          <span style={{ fontSize: "0.75rem", background: "var(--glass-bg-subtle)", border: "1px solid var(--glass-border)", color: "var(--glass-text-secondary)", padding: "2px 8px", borderRadius: "6px", fontWeight: 500 }}>
+                            Admin
                           </span>
                         )}
                         {user?.id === activeGroup.createdBy && m._id !== user?.id && (
-                          <button onClick={() => handleTransferAdmin(m._id, m.fullName)} style={{ background: "transparent", border: "1px solid #6366f1", color: "#818cf8", borderRadius: "8px", padding: "0.3rem 0.75rem", fontSize: "0.8rem", cursor: "pointer", transition: "all 0.2s" }} onMouseEnter={(e) => Object.assign(e.currentTarget.style, { background: "rgba(99, 102, 241, 0.1)" })} onMouseLeave={(e) => Object.assign(e.currentTarget.style, { background: "transparent" })}>
+                          <button onClick={() => handleTransferAdmin(m._id, m.fullName)} className="action-button neutral" style={{ padding: "4px 10px", fontSize: "0.78rem" }}>
                             Make Admin
                           </button>
                         )}
@@ -759,13 +753,13 @@ export function CommunityPage() {
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: "1rem", marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+            <div style={{ display: "flex", gap: "12px", marginTop: "20px", paddingTop: "16px", borderTop: "1px solid var(--glass-border)" }}>
               {user?.id === activeGroup.createdBy ? (
-                <button onClick={handleDeleteGroup} className="glowing-btn danger" style={{ flex: 1, padding: "0.85rem" }}>
+                <button onClick={handleDeleteGroup} className="action-button reject" style={{ flex: 1 }}>
                   Delete Group
                 </button>
               ) : (
-                <button onClick={handleLeaveGroup} className="glowing-btn danger" style={{ flex: 1, padding: "0.85rem" }}>
+                <button onClick={handleLeaveGroup} className="action-button reject" style={{ flex: 1 }}>
                   Leave Group
                 </button>
               )}
