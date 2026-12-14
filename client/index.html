@@ -3,29 +3,91 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Campus Knowledge Hub</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>Campus Knowledge Hub — Academic Portal, Notes, PYQs & Course Workflows</title>
+    <meta
+      name="description"
+      content="Explore verified college course structures, syllabi, semester notes, previous year question papers, lectures, quizzes, and campus workflows across Indian institutions."
+    />
+    <meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Campus Knowledge Hub — Academic Portal" />
+    <meta
+      property="og:description"
+      content="Verified course structures, syllabi, notes, previous year papers, live classes, and academic tools for college students."
+    />
+    <meta property="og:image" content="/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Campus Knowledge Hub — Academic Portal" />
+    <meta
+      name="twitter:description"
+      content="Verified course structures, syllabi, notes, previous year papers, live classes, and academic tools for college students."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       media="print"
       onload="this.media='all'"
-    >
+    />
     <noscript>
       <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
-      >
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      />
     </noscript>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("campus-knowledge-hub-theme");
+          if (t !== "light" && t !== "dark") t = "dark";
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root">
       <style>
-        body { background-color: #0f172a; margin: 0; }
-        .initial-loader { display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; background: #0f172a; }
-        .initial-spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        body {
+          margin: 0;
+          background-color: #141415;
+          color: #ededed;
+        }
+        [data-theme="light"] body {
+          background-color: #f7f6f3;
+          color: #171717;
+        }
+        .initial-loader {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          width: 100vw;
+          background: inherit;
+        }
+        .initial-spinner {
+          width: 32px;
+          height: 32px;
+          border: 2.5px solid rgba(128, 128, 128, 0.2);
+          border-top-color: #3b82f6;
+          border-radius: 50%;
+          animation: ckh-spin 0.85s linear infinite;
+        }
+        [data-theme="light"] .initial-spinner {
+          border-top-color: #2563eb;
+        }
+        @keyframes ckh-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
       </style>
       <div class="initial-loader"><div class="initial-spinner"></div></div>
     </div>

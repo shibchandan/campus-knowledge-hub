@@ -1,11 +1,12 @@
-import { useEffect } from "react";
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, lazy, Suspense } from "react";
+import { Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { RoleRoute } from "../components/RoleRoute";
-import { DashboardLayout } from "../layouts/DashboardLayout";
+import { useToast } from "../ui/ToastContext";
 
-// Lazy-loaded pages
+// Lazy-loaded shell & pages
+const DashboardLayout = lazy(() => import("../layouts/DashboardLayout").then(m => ({ default: m.DashboardLayout })));
+const LandingPage = lazy(() => import("../pages/LandingPage").then(m => ({ default: m.LandingPage })));
 const AuthPage = lazy(() => import("../pages/AuthPage").then(m => ({ default: m.AuthPage })));
 const CollegeSelectorPage = lazy(() => import("../pages/CollegeSelectorPage").then(m => ({ default: m.CollegeSelectorPage })));
 const DashboardPage = lazy(() => import("../pages/DashboardPage").then(m => ({ default: m.DashboardPage })));
@@ -34,8 +35,6 @@ const PrivacyPolicyPage = lazy(() => import("../pages/PrivacyPolicyPage").then(m
 const TermsOfServicePage = lazy(() => import("../pages/TermsOfServicePage").then(m => ({ default: m.TermsOfServicePage })));
 const SitemapPage = lazy(() => import("../pages/SitemapPage").then(m => ({ default: m.SitemapPage })));
 
-import { useToast } from "../ui/ToastContext";
-
 export function AppRoutes() {
   const { showError } = useToast();
 
@@ -58,91 +57,88 @@ export function AppRoutes() {
   }, [showError]);
 
   return (
-    <Suspense fallback={
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: 'var(--bg-main)' }}>
-        <div style={{ width: '40px', height: '40px', borderRadius: '50%', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: 'var(--color-primary)', animation: 'spin 1s ease-in-out infinite' }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "var(--glass-bg-subtle)" }}>
+          <div style={{ width: "32px", height: "32px", borderRadius: "50%", border: "2.5px solid var(--glass-border)", borderTopColor: "var(--color-primary)", animation: "spin 0.85s linear infinite" }} />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        </div>
+      }
+    >
       <Routes>
-      <Route path="/login" element={<AuthPage />} />
-      <Route path="/privacy" element={<PrivacyPolicyPage />} />
-      <Route path="/terms" element={<TermsOfServicePage />} />
-      <Route path="/sitemap" element={<SitemapPage />} />
-      <Route
-        path="/"
-        element={
-          <DashboardLayout />
-        }
-      >
-        <Route index element={<Navigate to="/colleges" replace />} />
-        <Route path="colleges" element={<CollegeSelectorPage />} />
-        <Route path="account" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
-        <Route path="dashboard" element={<DashboardPage />} />
-        <Route path="dashboard/:programId" element={<ProgramDetailPage />} />
-        <Route path="dashboard/:programId/branch/:branchId" element={<BranchSemesterPage />} />
-        <Route
-          path="dashboard/:programId/branch/:branchId/:semesterId/:subjectId"
-          element={<SubjectResourcePage />}
-        />
-        <Route
-          path="dashboard/:programId/branch/:branchId/:semesterId/:subjectId/:categoryId"
-          element={<SubjectCategoryPage />}
-        />
-        <Route path="lectures" element={<LecturesPage />} />
-        <Route path="live-classes" element={<LiveClassesPage />} />
-        <Route path="notes" element={<NotesPage />} />
-        <Route path="quizzes" element={<QuizzesPage />} />
-        <Route path="quizzes/:quizId" element={<QuizArrangementPage />} />
-        <Route
-          path="quizzes/:quizId/results"
-          element={
-            <ProtectedRoute>
-              <RoleRoute allowedRoles={["representative", "admin"]}>
-                <QuizResultsPage />
-              </RoleRoute>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="notes/quiz/:quizId" element={<QuizArrangementPage />} />
-        <Route path="ai-studio" element={<AiStudioPage />} />
-        <Route path="integrity" element={<IntegrityPage />} />
-        <Route path="marketplace" element={<MarketplacePage />} />
-        <Route path="community" element={<CommunityPage />} />
-        <Route path="assignments" element={<AssignmentsPage />} />
-        <Route path="assignments/:id" element={<AssignmentThreadPage />} />
-        <Route path="panel" element={<ProtectedRoute><PanelHomePage /></ProtectedRoute>} />
-        <Route
-          path="panel/admin"
-          element={
-            <ProtectedRoute>
-              <RoleRoute allowedRoles={["admin"]}>
-                <AdminPanelPage />
-              </RoleRoute>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="panel/representative"
-          element={
-            <ProtectedRoute>
-              <RoleRoute allowedRoles={["representative"]}>
-                <RepresentativePanelPage />
-              </RoleRoute>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="panel/student"
-          element={
-            <ProtectedRoute>
-              <RoleRoute allowedRoles={["student"]}>
-                <StudentPanelPage />
-              </RoleRoute>
-            </ProtectedRoute>
-          }
-        />
-      </Route>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/sitemap" element={<SitemapPage />} />
+        <Route element={<DashboardLayout />}>
+          <Route path="colleges" element={<CollegeSelectorPage />} />
+          <Route path="account" element={<ProtectedRoute><AccountSettingsPage /></ProtectedRoute>} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="dashboard/:programId" element={<ProgramDetailPage />} />
+          <Route path="dashboard/:programId/branch/:branchId" element={<BranchSemesterPage />} />
+          <Route
+            path="dashboard/:programId/branch/:branchId/:semesterId/:subjectId"
+            element={<SubjectResourcePage />}
+          />
+          <Route
+            path="dashboard/:programId/branch/:branchId/:semesterId/:subjectId/:categoryId"
+            element={<SubjectCategoryPage />}
+          />
+          <Route path="lectures" element={<LecturesPage />} />
+          <Route path="live-classes" element={<LiveClassesPage />} />
+          <Route path="notes" element={<NotesPage />} />
+          <Route path="quizzes" element={<QuizzesPage />} />
+          <Route path="quizzes/:quizId" element={<QuizArrangementPage />} />
+          <Route
+            path="quizzes/:quizId/results"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={["representative", "admin"]}>
+                  <QuizResultsPage />
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="notes/quiz/:quizId" element={<QuizArrangementPage />} />
+          <Route path="ai-studio" element={<AiStudioPage />} />
+          <Route path="integrity" element={<IntegrityPage />} />
+          <Route path="marketplace" element={<MarketplacePage />} />
+          <Route path="community" element={<CommunityPage />} />
+          <Route path="assignments" element={<AssignmentsPage />} />
+          <Route path="assignments/:id" element={<AssignmentThreadPage />} />
+          <Route path="panel" element={<ProtectedRoute><PanelHomePage /></ProtectedRoute>} />
+          <Route
+            path="panel/admin"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={["admin"]}>
+                  <AdminPanelPage />
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="panel/representative"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={["representative"]}>
+                  <RepresentativePanelPage />
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="panel/student"
+            element={
+              <ProtectedRoute>
+                <RoleRoute allowedRoles={["student"]}>
+                  <StudentPanelPage />
+                </RoleRoute>
+              </ProtectedRoute>
+            }
+          />
+        </Route>
       </Routes>
     </Suspense>
   );

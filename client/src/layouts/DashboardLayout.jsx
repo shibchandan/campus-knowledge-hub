@@ -183,7 +183,7 @@ export function DashboardLayout() {
         <div className="sidebar-brand-section">
           <div className="sidebar-brand-row">
             <div className="sidebar-logo-box">
-              <img src="/logo.png" alt="Campus Knowledge Hub" className="sidebar-main-logo" />
+              <img src="/logo.png" alt="Campus Knowledge Hub" width={48} height={48} className="sidebar-main-logo" />
             </div>
             <div className="sidebar-brand-text">
               <p className="eyebrow">Campus Knowledge Hub</p>

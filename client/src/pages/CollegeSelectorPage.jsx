@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SectionCard } from "../components/SectionCard";
+import { PortalIcon } from "../components/PortalIcons";
 import { useCollege } from "../college/CollegeContext";
 import { normalizeSearchValue } from "../lib/stringUtils";
 import { useAuth } from "../auth/AuthContext";
@@ -239,7 +240,7 @@ export function CollegeSelectorPage() {
                     : "College Name"
               }
             />
-            <button className="glass-btn secondary" onClick={clearAllFilters} type="button" style={{ height: '36px', padding: '0 16px', display: 'flex', alignItems: 'center' }}>
+            <button className="action-button neutral" onClick={clearAllFilters} type="button">
               Clear All
             </button>
           </div>
@@ -278,8 +279,8 @@ export function CollegeSelectorPage() {
                     ? "Type Of College"
                     : "Sort Colleges"}
               </h3>
-              <button className="glass-btn danger" style={{ padding: '0.4rem 0.8rem' }} aria-label="Close filters" onClick={() => setOpenFilter("")} type="button">
-                ✕
+              <button className="action-button neutral" style={{ padding: '6px 10px' }} aria-label="Close filters" onClick={() => setOpenFilter("")} type="button">
+                <PortalIcon name="x" size={14} />
               </button>
             </div>
 
@@ -313,7 +314,9 @@ export function CollegeSelectorPage() {
                       onClick={() => handleOptionClick(option)}
                       type="button"
                     >
-                      <span className={`filter-modal-checkbox${checked ? " checked" : ""}`}>{checked ? "✓" : ""}</span>
+                      <span className={`filter-modal-checkbox${checked ? " checked" : ""}`}>
+                        {checked ? <PortalIcon name="check" size={12} /> : null}
+                      </span>
                       <span>{optionLabel}</span>
                     </button>
                   );
@@ -343,7 +346,6 @@ export function CollegeSelectorPage() {
                 className={`college-card college-card-enhanced ${typeClass}`}
                 key={college.id}
               >
-                <div className="college-card-accent" />
                 <div className="college-card-body">
                   <div className="college-card-top-row">
                     <span className="college-type-badge">{collegeType}</span>
@@ -358,13 +360,16 @@ export function CollegeSelectorPage() {
                   </p>
                 </div>
                 <div className="college-card-footer">
-                  <button 
-                    className="college-open-label stretched-link-btn" 
+                  <button
+                    className="college-open-label stretched-link-btn"
                     onClick={() => handleOpenCollege(college.id)}
                     style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', display: 'flex', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}
+                    type="button"
                   >
                     <span>Open Dashboard</span>
-                    <span className="college-open-arrow">→</span>
+                    <span className="college-open-arrow">
+                      <PortalIcon name="arrow-right" size={14} />
+                    </span>
                   </button>
                 </div>
               </article>

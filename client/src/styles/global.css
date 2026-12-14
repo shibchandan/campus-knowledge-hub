@@ -1995,21 +1995,21 @@ h3 {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(15, 23, 38, 0.26);
-  backdrop-filter: blur(8px);
+  background: rgba(15, 15, 16, 0.56);
 }
 
 .filter-modal-card {
-  width: min(100%, 620px);
-  max-height: min(80vh, 720px);
+  width: min(100%, 560px);
+  max-height: min(80vh, 640px);
   overflow: hidden;
   display: grid;
-  gap: 16px;
-  padding: 24px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(24, 33, 47, 0.08);
-  box-shadow: 0 28px 80px rgba(18, 28, 43, 0.2);
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  color: var(--glass-text-primary);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow-lg);
 }
 
 .filter-modal-header {
@@ -2019,67 +2019,80 @@ h3 {
   gap: 16px;
 }
 
+.filter-modal-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--fw-head);
+}
+
 .filter-modal-close {
   border: none;
   background: transparent;
-  color: #18212f;
-  font-size: 1.2rem;
+  color: var(--glass-text-secondary);
+  font-size: 1rem;
   cursor: pointer;
 }
 
 .filter-modal-search {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(24, 33, 47, 0.12);
-  background: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-bg-subtle);
+  color: var(--glass-text-primary);
+  font-size: 0.9375rem;
 }
 
 .filter-modal-options {
   overflow: auto;
   display: grid;
-  gap: 10px;
+  gap: 8px;
   padding-right: 4px;
 }
 
 .filter-modal-option {
   width: 100%;
-  border: 1px solid rgba(24, 33, 47, 0.08);
-  border-radius: 16px;
-  background: rgba(245, 247, 250, 0.88);
-  color: #374151;
-  padding: 13px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: var(--glass-bg-subtle);
+  color: var(--glass-text-primary);
+  padding: 10px 12px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
   text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.filter-modal-option:hover {
+  border-color: var(--glass-border-strong);
+  background: var(--glass-bg-hover);
 }
 
 .filter-modal-option.active {
-  border-color: rgba(242, 166, 90, 0.75);
-  background: rgba(255, 247, 236, 0.96);
-  color: #b56311;
+  border-color: var(--color-primary);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--color-primary);
 }
 
 .filter-modal-checkbox {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1px solid rgba(24, 33, 47, 0.25);
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--glass-border-strong);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 0.8rem;
   color: transparent;
-  background: #fff;
+  background: var(--glass-bg);
 }
 
 .filter-modal-checkbox.checked {
-  background: #48a7b2;
-  border-color: #48a7b2;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
 }
 
 .open-college-button {
@@ -2596,26 +2609,26 @@ h3 {
 [data-theme="dark"] .filter-modal-search,
 [data-theme="dark"] .filter-modal-option,
 [data-theme="dark"] .filter-modal-checkbox {
-  background: rgba(12, 19, 31, 0.95);
-  color: #d8e1ef;
-  border-color: rgba(131, 148, 173, 0.28);
+  background: var(--glass-bg-subtle);
+  color: var(--glass-text-primary);
+  border-color: var(--glass-border);
 }
 
 [data-theme="dark"] .filter-chip-button.active,
 [data-theme="dark"] .filter-modal-option.active {
-  background: rgba(48, 69, 95, 0.95);
-  color: #ffcf7c;
-  border-color: rgba(255, 207, 124, 0.42);
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 
 [data-theme="dark"] .filter-modal-close {
-  color: #d8e1ef;
+  color: var(--glass-text-secondary);
 }
 
 [data-theme="dark"] .filter-modal-checkbox.checked {
-  background: #ffcf7c;
-  border-color: #ffcf7c;
-  color: #0f1726;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
 }
 
 [data-theme="dark"] .panel-form {
@@ -3977,63 +3990,22 @@ h3 {
   overflow: hidden;
   padding: 0 !important;
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  border-radius: 12px;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
   background: var(--glass-bg) !important;
-  backdrop-filter: var(--glass-blur) saturate(1.8) !important;
-  -webkit-backdrop-filter: var(--glass-blur) saturate(1.8) !important;
   border: 1px solid var(--glass-border) !important;
-  box-shadow: var(--glass-shadow) !important;
+  box-shadow: var(--glass-shadow-sm) !important;
 }
 
 .college-card-enhanced:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--glass-shadow-hover) !important;
+  border-color: var(--glass-border-strong) !important;
   background: var(--glass-bg-hover) !important;
 }
 
-.college-card-accent {
-  height: 4px;
-  width: 100%;
-  flex-shrink: 0;
-}
-
-/* Type-specific accent colors */
-.type-iit .college-card-accent {
-  background: linear-gradient(90deg, #f59e0b, #d97706, #fbbf24);
-}
-.type-iit:hover {
-  box-shadow: 0 14px 36px rgba(245, 158, 11, 0.18);
-  border-color: rgba(245, 158, 11, 0.35);
-}
-
-.type-nit .college-card-accent {
-  background: linear-gradient(90deg, #818cf8, #6366f1, #a78bfa);
-}
-.type-nit:hover {
-  box-shadow: 0 14px 36px rgba(99, 102, 241, 0.18);
-  border-color: rgba(99, 102, 241, 0.35);
-}
-
-.type-uni .college-card-accent {
-  background: linear-gradient(90deg, #34d399, #10b981, #6ee7b7);
-}
-.type-uni:hover {
-  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.18);
-  border-color: rgba(16, 185, 129, 0.35);
-}
-
-.type-inst .college-card-accent {
-  background: linear-gradient(90deg, #22d3ee, #06b6d4, #67e8f9);
-}
-.type-inst:hover {
-  box-shadow: 0 14px 36px rgba(6, 182, 212, 0.18);
-  border-color: rgba(6, 182, 212, 0.35);
-}
-
 .college-card-body {
-  padding: 16px 18px 12px;
+  padding: 18px 20px 14px;
   flex: 1;
 }
 
@@ -4045,52 +4017,35 @@ h3 {
 }
 
 .college-type-icon {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   line-height: 1;
 }
 
 .college-type-badge {
-  font-size: 0.65rem;
-  font-weight: var(--fw-head);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(216, 225, 239, 0.8);
-}
-
-.type-iit .college-type-badge {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
-}
-.type-nit .college-type-badge {
-  background: rgba(99, 102, 241, 0.12);
-  color: #a5b4fc;
-}
-.type-uni .college-type-badge {
-  background: rgba(16, 185, 129, 0.1);
-  color: #6ee7b7;
-}
-.type-inst .college-type-badge {
-  background: rgba(6, 182, 212, 0.1);
-  color: #67e8f9;
+  font-size: 0.72rem;
+  font-weight: var(--fw-sub);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  color: var(--glass-text-secondary);
 }
 
 .college-card-name {
   font-size: 0.95rem !important;
   font-weight: var(--fw-head);
+  color: var(--glass-text-primary);
   margin: 0 0 6px !important;
   line-height: 1.35;
 }
 
 .college-card-location {
-  font-size: 0.78rem;
-  color: rgba(216, 225, 239, 0.55);
+  font-size: 0.8125rem;
+  color: var(--glass-text-secondary);
   margin: 0 !important;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .location-pin {
@@ -4102,50 +4057,32 @@ h3 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 12px 20px;
+  border-top: 1px solid var(--glass-border);
   margin-top: auto;
 }
 
 .college-open-label {
-  font-size: 0.75rem;
-  font-weight: var(--fw-head);
-  color: rgba(216, 225, 239, 0.8);
-  transition: color 0.2s ease;
+  font-size: 0.8125rem;
+  font-weight: var(--fw-sub);
+  color: var(--glass-text-secondary);
+  transition: color 150ms ease;
 }
 
 .college-open-arrow {
-  font-size: 1rem;
-  color: rgba(216, 225, 239, 0.35);
-  transition: transform 0.2s ease, color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  color: var(--glass-text-muted);
+  transition: transform 150ms ease, color 150ms ease;
 }
 
 .college-card-enhanced:hover .college-open-label {
-  color: rgba(216, 225, 239, 0.85);
+  color: var(--color-primary);
 }
 
 .college-card-enhanced:hover .college-open-arrow {
-  transform: translateX(4px);
-  color: rgba(216, 225, 239, 0.85);
-}
-
-/* Type-specific hover label colors */
-.type-iit:hover .college-open-label { color: #fbbf24; }
-.type-iit:hover .college-open-arrow { color: #fbbf24; }
-.type-nit:hover .college-open-label { color: #a5b4fc; }
-.type-nit:hover .college-open-arrow { color: #a5b4fc; }
-.type-uni:hover .college-open-label { color: #6ee7b7; }
-.type-uni:hover .college-open-arrow { color: #6ee7b7; }
-.type-inst:hover .college-open-label { color: #67e8f9; }
-.type-inst:hover .college-open-arrow { color: #67e8f9; }
-
-/* Light theme overrides */
-.college-card-location {
-  color: rgba(24, 33, 47, 0.7);
-}
-
-[data-theme="dark"] .college-card-location {
-  color: rgba(216, 225, 239, 0.55);
+  transform: translateX(3px);
+  color: var(--color-primary);
 }
 
 @media (max-width: 640px) {
