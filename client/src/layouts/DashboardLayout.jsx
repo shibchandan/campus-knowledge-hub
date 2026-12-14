@@ -246,16 +246,17 @@ export function DashboardLayout() {
             </div>
           </div>
         </div>
-
-        <button
-          className="sidebar-collapse-toggle"
-          onClick={toggleSidebarCollapse}
-          aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          type="button"
-        >
-          <PortalIcon name={isSidebarCollapsed ? "chevron-right" : "chevron-left"} size={14} />
-        </button>
       </aside>
+
+      <button
+        className="sidebar-collapse-toggle"
+        onClick={toggleSidebarCollapse}
+        aria-label={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        type="button"
+      >
+        <PortalIcon name={isSidebarCollapsed ? "chevron-right" : "chevron-left"} size={18} />
+      </button>
 
       <main className="content">
         <div className="topbar">
