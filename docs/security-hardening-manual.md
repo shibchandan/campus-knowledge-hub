@@ -79,15 +79,29 @@ To block massive network volume attacks (Layer 3/4) and application-layer floods
 
 ## 4. Firewall & IP Whitelisting
 
-### CORS Configuration
-The Express backend restricts cross-origin request headers using `cors` configured in `server/src/app.js`:
-```javascript
-cors({
-  origin: env.clientUrl,
-  credentials: true
-})
-```
-Make sure `CLIENT_URL` is set to the production frontend domain (`https://campus-knowledge-hub-client.vercel.app`) in the production environment variables to prevent third-party domains from loading data via browser-based scripts.
+### Browser and proxy configuration
+
+Set `CLIENT_URL` to the exact frontend origin, including any nondefault port. Use
+`http://localhost:5173` for local Vite development. Production requires HTTPS.
+Do not include a path, credentials, query string, or fragment. CORS and CSRF
+checks use the same origin. For writes without an `Origin` header, first fetch
+`GET /api/csrf-token`, retain the `csrf_token` cookie, and send the returned
+`csrfToken` value in `X-CSRF-Token` alongside the cookie.
+
+With `ENFORCE_HTTPS=true`, all routes including health checks require HTTPS.
+Keep `TRUST_PROXY=0` for direct connections. Behind a reverse proxy, match
+`TRUST_PROXY` to the number of trusted hops on every path, restrict direct
+access to the backend, and have the edge overwrite forwarded headers. See the
+[Express proxy guide](https://expressjs.com/en/guide/behind-proxies/).
+
+### Credentials and diagnostics
+
+Use `Authorization: Bearer <token>` for API calls. Only resource file, resource
+download, and student proof links accept `accessToken` in the query string.
+Treat these links as private. The application excludes query strings and
+referrers from its request logs. Configure proxy and monitoring logs to do the
+same. The admin-only `GET /api/auth/test-smtp` endpoint returns configuration
+and connectivity status without account or provider details.
 
 ### MongoDB Atlas Whitelisting
 To prevent unauthorized access to your database cluster:

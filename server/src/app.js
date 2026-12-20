@@ -21,6 +21,7 @@ export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", env.trustProxy);
+  app.use(securityHeaders);
 
   // Prevent browser requests for favicon and robots from polluting 404 error logs
   app.get("/favicon.ico", (req, res) => res.status(204).end());
@@ -28,24 +29,7 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: (origin, callback) => {
-        if (!origin) {
-          return callback(null, true);
-        }
-
-        const cleanOrigin = origin.replace(/\/$/, "").toLowerCase();
-        const cleanClient = env.clientUrl.replace(/\/$/, "").toLowerCase();
-
-        const matchDirect = cleanOrigin === cleanClient;
-        const matchNoProtocol =
-          cleanOrigin.replace(/^https?:\/\//, "") === cleanClient.replace(/^https?:\/\//, "");
-
-        if (matchDirect || matchNoProtocol) {
-          callback(null, true);
-        } else {
-          callback(null, false); // Reject unauthorized origins safely
-        }
-      },
+      origin: [env.clientUrl],
       credentials: true
     })
   );
@@ -53,9 +37,12 @@ export function createApp() {
     res.set("X-Instance-Id", env.instanceId);
     next();
   });
-  app.use(securityHeaders);
   app.use(compression());
-  app.use(morgan("combined", { stream: requestLogStream }));
+  // Exclude query strings, referrers and credentials from access logs.
+  app.use(morgan((tokens, req, res) => [
+    tokens["remote-addr"](req, res), req.method, req.originalUrl.split("?", 1)[0],
+    tokens.status(req, res), tokens["response-time"](req, res)
+  ].join(" "), { stream: requestLogStream }));
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   app.use(abuseProtection);

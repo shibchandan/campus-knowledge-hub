@@ -7,11 +7,21 @@ import {
   validateStudentVerificationSubmissionPayload
 } from "../src/modules/auth/auth.validation.js";
 
+const validPassword = "Example123!";
+
+test("register validation enforces password strength", () => {
+  const register = (password) => validateRegisterPayload({
+    fullName: "Student User", email: "student@example.com", password
+  });
+  assert.throws(() => register("secret123"), /uppercase/);
+  assert.throws(() => register("Secret123"), /special character/);
+});
+
 test("register validation allows student with required college verification fields", () => {
   const payload = validateRegisterPayload({
     fullName: "Student User",
     email: "student@example.com",
-    password: "secret123",
+    password: validPassword,
     role: "student",
     collegeName: "Motilal Nehru National Institute of Technology, Prayagraj",
     collegeStudentId: "BT22CSE001"
@@ -26,7 +36,7 @@ test("register validation allows representative self-registration with college",
   const payload = validateRegisterPayload({
     fullName: "Representative User",
     email: "rep@example.com",
-    password: "secret123",
+    password: validPassword,
     role: "representative",
     collegeName: "Test College"
   });
@@ -35,24 +45,22 @@ test("register validation allows representative self-registration with college",
   assert.equal(payload.collegeName, "Test College");
 });
 
-test("register validation rejects representative without college details", () => {
-  assert.throws(
-    () =>
-      validateRegisterPayload({
-        fullName: "Representative User",
-        email: "rep@example.com",
-        password: "secret123",
-        role: "representative"
-      }),
-    /College name is required for representative registration/
-  );
+test("representative applicants may supply college details after registration", () => {
+  const payload = validateRegisterPayload({
+    fullName: "Representative User",
+    email: "rep@example.com",
+    password: validPassword,
+    role: "representative"
+  });
+  assert.equal(payload.collegeName, "");
+  assert.equal(payload.role, "representative");
 });
 
 test("register validation allows student without college details", () => {
   const payload = validateRegisterPayload({
     fullName: "Student User",
     email: "student@example.com",
-    password: "secret123",
+    password: validPassword,
     role: "student"
   });
 
@@ -66,7 +74,7 @@ test("register validation blocks self-service admin registration", () => {
       validateRegisterPayload({
         fullName: "Admin User",
         email: "admin@example.com",
-        password: "secret123",
+        password: validPassword,
         role: "admin"
       }),
     /Only student and representative self-registration is allowed/
@@ -77,7 +85,7 @@ test("admin create user validation accepts admin role", () => {
   const payload = validateAdminCreateUserPayload({
     fullName: "Root Admin",
     email: "root@example.com",
-    password: "secret123",
+    password: validPassword,
     role: "admin",
     status: "active"
   });
@@ -89,8 +97,8 @@ test("change password validation rejects same password", () => {
   assert.throws(
     () =>
       validateChangePasswordPayload({
-        currentPassword: "secret123",
-        newPassword: "secret123"
+        currentPassword: validPassword,
+        newPassword: validPassword
       }),
     /New password must be different/
   );

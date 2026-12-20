@@ -2,17 +2,11 @@ import { env } from "../config/env.js";
 import crypto from "crypto";
 
 export function securityHeaders(req, res, next) {
-  // ── NIST CSF 2.0 PR.PS-01 / CWE-319 ─────────────────────────────────────
-  // Enforce HTTPS — reject all plain-HTTP requests in production
-  if (env.enforceHttps) {
-    const forwardedProto = req.headers["x-forwarded-proto"];
-    const isHttps = req.secure || forwardedProto === "https";
-
-    if (!isHttps) {
-      const error = new Error("HTTPS is required for this environment.");
-      error.statusCode = 403;
-      return next(error);
-    }
+  // Express applies the configured proxy trust policy when resolving req.secure.
+  if (env.enforceHttps && !req.secure) {
+    const error = new Error("HTTPS is required for this environment.");
+    error.statusCode = 403;
+    return next(error);
   }
 
   // ── Remove server fingerprinting headers (MITRE T1592) ───────────────────
@@ -39,14 +33,15 @@ export function securityHeaders(req, res, next) {
   );
 
   // ── HSTS — NIST SP 800-52 Rev2 / CWE-319 ────────────────────────────────
-  if (env.nodeEnv === "production") {
+  if (env.nodeEnv === "production" && req.secure) {
     res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   }
 
   // ── Prevent API response caching on clients (NIST PR.DS-01) ─────────────
-  if (req.originalUrl && req.originalUrl.startsWith("/api/")) {
+  if (/^\/api(?:\/|$)/i.test(req.path)) {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Pragma", "no-cache");
+    res.setHeader("Referrer-Policy", "no-referrer");
   }
 
   return next();

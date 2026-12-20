@@ -1,36 +1,24 @@
-import { env } from "../config/env.js";
 import { User, TokenBlacklist } from "../modules/auth/auth.model.js";
 import { verifyTokenWithRotation } from "../utils/verifyToken.js";
 
-function getTokenFromCookies(req) {
-  const rawCookies = req.headers.cookie;
-
-  if (!rawCookies) {
-    return "";
+// Browser media elements and download links cannot set an Authorization header.
+export function acceptFileToken(req, _res, next) {
+  if (typeof req.query.accessToken === "string") {
+    req.fileAccessToken = req.query.accessToken;
   }
-
-  const cookieEntries = rawCookies.split(";").map((item) => item.trim());
-  const match = cookieEntries.find((entry) => entry.startsWith(`${env.authCookieName}=`));
-
-  if (!match) {
-    return "";
-  }
-
-  return decodeURIComponent(match.substring(env.authCookieName.length + 1));
+  next();
 }
 
-
+function readAccessToken(req) {
+  const authHeader = req.headers.authorization;
+  if (authHeader) {
+    return authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  }
+  return req.fileAccessToken || "";
+}
 
 export async function protect(req, _res, next) {
-  const authHeader = req.headers.authorization;
-  let token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : "";
-
-  if (!token && req.query && req.query.accessToken) {
-    token = req.query.accessToken;
-  }
-
-
-
+  const token = readAccessToken(req);
   if (!token) {
     const error = new Error("Unauthorized");
     error.statusCode = 401;
@@ -85,14 +73,7 @@ export async function protect(req, _res, next) {
 }
 
 export async function optionalProtect(req, _res, next) {
-  const authHeader = req.headers.authorization;
-  let token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : "";
-
-  if (!token && req.query && req.query.accessToken) {
-    token = req.query.accessToken;
-  }
-
-
+  const token = readAccessToken(req);
   if (!token) {
     return next();
   }

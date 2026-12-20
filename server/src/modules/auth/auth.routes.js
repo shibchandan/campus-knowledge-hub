@@ -25,7 +25,7 @@ import {
   verifyRegistrationOtp,
   resendRegistrationOtp
 } from "./auth.controller.js";
-import { authorize, protect } from "../../middleware/authMiddleware.js";
+import { acceptFileToken, authorize, protect } from "../../middleware/authMiddleware.js";
 import { createRateLimiter } from "../../middleware/rateLimit.js";
 import { upload, validateUploadedFile } from "../../middleware/uploadMiddleware.js";
 import { tightSizeGuard } from "../../middleware/requestSizeGuard.js";
@@ -75,11 +75,11 @@ authRouter.post(
 );
 authRouter.post("/student-verification/send-college-email-otp", protect, otpRateLimiter, sendCollegeEmailOtp);
 authRouter.post("/student-verification/verify-college-email-otp", protect, authRateLimiter, verifyCollegeEmailOtp);
-authRouter.get("/student-proof/:userId", protect, downloadStudentProof);
+authRouter.get("/student-proof/:userId", acceptFileToken, protect, downloadStudentProof);
 authRouter.get("/admin/users", protect, authorize("admin"), listUsers);
 authRouter.post("/admin/users", protect, authorize("admin"), adminCreateUser);
 authRouter.patch("/admin/users/:userId", protect, authorize("admin"), adminUpdateUser);
-authRouter.get("/test-smtp", testSmtp);
+authRouter.get("/test-smtp", protect, authorize("admin"), testSmtp);
 
 // 2FA & Contact routes
 authRouter.post("/2fa/setup", protect, setup2fa);

@@ -69,11 +69,11 @@ TRUST_PROXY=1
 ENFORCE_HTTPS=true
 
 # Database (MongoDB Atlas)
-MONGO_URI=mongodb+srv://<user>:<password>@cluster0.mongodb.net/campus-knowledge-hub?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.mongodb.net/campus-knowledge-hub?retryWrites=true&w=majority
 
 # Authentication & JWT
 JWT_SECRET=your_jwt_secret_key
-REFRESH_TOKEN_SECRET=your_refresh_token_secret_key
+JWT_REFRESH_SECRET=your_refresh_token_secret_key
 AUTH_COOKIE_NAME=campus_auth_token
 
 # Cloudflare R2 (Media & Document Storage)
@@ -95,6 +95,8 @@ GEMINI_MODEL=gemini-1.5-flash
 OPENAI_API_KEY=your_openai_api_key
 OPENAI_MODEL=gpt-4o-mini
 ```
+
+The example assumes one trusted proxy. Check the [origin and proxy settings](./security-hardening-manual.md#browser-and-proxy-configuration) against your deployment before starting the server.
 
 ---
 
@@ -127,9 +129,9 @@ npm install
 npm run dev
 ```
 
-### 3. Run Automated Tests:
+### 3. Run automated tests from the repository root
 ```powershell
-npm run test:server
+node --test "server/test/*.test.js" "client/test/*.test.js"
 ```
 
 ---

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authorize, optionalProtect, protect } from "../../middleware/authMiddleware.js";
+import { acceptFileToken, authorize, optionalProtect, protect } from "../../middleware/authMiddleware.js";
 import { createRateLimiter } from "../../middleware/rateLimit.js";
 import { cacheMiddleware, invalidateCacheMiddleware } from "../../middleware/cacheMiddleware.js";
 import { upload, validateUploadedFile } from "../../middleware/uploadMiddleware.js";
@@ -32,8 +32,8 @@ resourceRouter.get("/", optionalProtect, cacheMiddleware(60), getResources);
 resourceRouter.get("/reports", protect, authorize("representative"), getCollegeResourceReports);
 resourceRouter.patch("/reports/:reportId/dismiss", protect, authorize("representative"), dismissResourceReport);
 resourceRouter.get("/category-counts", optionalProtect, cacheMiddleware(300), getCategoryCounts);
-resourceRouter.get("/:resourceId/file", optionalProtect, viewResourceFile);
-resourceRouter.get("/:resourceId/download", optionalProtect, downloadResource);
+resourceRouter.get("/:resourceId/file", acceptFileToken, optionalProtect, viewResourceFile);
+resourceRouter.get("/:resourceId/download", acceptFileToken, optionalProtect, downloadResource);
 resourceRouter.post("/:resourceId/unlock", protect, unlockProtectedResource);
 resourceRouter.post("/:resourceId/verify-unlock-payment", protect, verifyProtectedResourcePayment);
 resourceRouter.patch("/:resourceId", protect, invalidateCacheMiddleware("/api/resources"), updateResource);

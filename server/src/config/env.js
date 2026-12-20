@@ -6,6 +6,19 @@ import { readConfigValue, readListValue, readSecretValue } from "./secretLoader.
 dotenv.config();
 
 const envNodeEnv = (process.env.NODE_ENV || "development").trim().toLowerCase();
+
+export function parseClientOrigin(value, nodeEnv) {
+  const url = value.trim();
+  if (!/^https?:\/\/[^/?#@\\\s]+\/?$/i.test(url) || !URL.canParse(url)) {
+    throw new Error("CLIENT_URL must be a single HTTP or HTTPS origin without a path.");
+  }
+  const { origin, protocol } = new URL(url);
+  if (nodeEnv === "production" && protocol !== "https:") {
+    throw new Error("CLIENT_URL must use HTTPS in production.");
+  }
+  return origin;
+}
+
 let resolvedJwtSecret = readSecretValue("JWT_SECRET", "");
 let resolvedJwtRefreshSecret = readSecretValue("JWT_REFRESH_SECRET", "");
 
@@ -47,8 +60,8 @@ export const env = {
   jwtRefreshPreviousSecrets: resolvedJwtRefreshPreviousSecrets,
   jwtRefreshAllVerificationSecrets: [resolvedJwtRefreshSecret, ...resolvedJwtRefreshPreviousSecrets],
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "7d",
-  clientUrl: process.env.CLIENT_URL || "https://campus-knowledge-hub.com",
-  nodeEnv: (process.env.NODE_ENV || "development").trim().toLowerCase(),
+  clientUrl: parseClientOrigin(process.env.CLIENT_URL || "https://campus-knowledge-hub.com", envNodeEnv),
+  nodeEnv: envNodeEnv,
   trustProxy: Number(process.env.TRUST_PROXY || 0),
   enforceHttps: String(process.env.ENFORCE_HTTPS || "false").trim().toLowerCase() === "true",
   authCookieName: process.env.AUTH_COOKIE_NAME || "campus_auth",

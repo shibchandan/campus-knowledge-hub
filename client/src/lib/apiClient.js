@@ -1,4 +1,5 @@
 import axios from "axios";
+import { buildFileUrl } from "./fileUrl";
 
 const AUTH_STORAGE_KEY = "campus-knowledge-hub-auth";
 
@@ -107,17 +108,7 @@ export function getStoredAuthToken() {
 }
 
 export function buildAuthorizedApiUrl(rawUrl) {
-  if (!rawUrl) {
-    return "";
-  }
-
-  const token = getStoredAuthToken();
-  if (!token) {
-    return rawUrl;
-  }
-
-  const separator = rawUrl.includes("?") ? "&" : "?";
-  return `${rawUrl}${separator}accessToken=${encodeURIComponent(token)}`;
+  return buildFileUrl(rawUrl, apiClient.defaults.baseURL, getStoredAuthToken(), window.location.href);
 }
 
 export function setAuthToken(token) {
