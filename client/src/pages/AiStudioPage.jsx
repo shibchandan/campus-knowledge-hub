@@ -169,8 +169,8 @@ export function AiStudioPage() {
 
   return (
     <div className="page-stack">
-      <div className="panel-card">
-        AI Q&A is active with provider verification, uploaded-resource grounding, and saved student history.
+      <div className="panel-card" style={{ fontSize: "0.875rem", color: "var(--glass-text-secondary)" }}>
+        AI Study Studio is powered by the <strong>Google Gemini API</strong>. Prompts, accessible course context, and uploaded files are sent to Gemini and saved in your AI History. Do not submit passwords, ID cards, or sensitive personal data. Always verify AI answers against your official syllabus.
       </div>
 
 

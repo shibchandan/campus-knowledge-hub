@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { PortalIcon } from "../components/PortalIcons";
 
@@ -7,11 +7,14 @@ export function TermsOfServicePage() {
   const [activeSection, setActiveSection] = useState("acceptance");
 
   const sections = [
-    { id: "acceptance", title: "1. Acceptance", icon: "check-circle" },
-    { id: "accounts", title: "2. User Accounts", icon: "user" },
-    { id: "acceptable", title: "3. Acceptable Use", icon: "shield" },
-    { id: "termination", title: "4. Termination", icon: "x" },
-    { id: "disclaimer", title: "5. Disclaimer", icon: "alert" }
+    { id: "acceptance", title: "1. Acceptance & Eligibility", icon: "check-circle" },
+    { id: "accounts", title: "2. Accounts & Roles", icon: "user" },
+    { id: "acceptable", title: "3. Acceptable Use & IP", icon: "shield" },
+    { id: "payments", title: "4. Payments & Non-Refunds", icon: "shopping-bag" },
+    { id: "ai-live", title: "5. AI Tools & Live Classes", icon: "sparkles" },
+    { id: "termination", title: "6. Termination", icon: "x" },
+    { id: "liability", title: "7. Disclaimers & Liability", icon: "alert" },
+    { id: "law", title: "8. Governing Law & Contact", icon: "mail" }
   ];
 
   useEffect(() => {
@@ -44,7 +47,6 @@ export function TermsOfServicePage() {
       color: "var(--glass-text-primary)",
       fontFamily: "Inter, system-ui, sans-serif"
     }}>
-      {/* Hero Header */}
       <div style={{
         background: "var(--glass-bg)",
         borderBottom: "1px solid var(--glass-border)",
@@ -76,7 +78,7 @@ export function TermsOfServicePage() {
             Terms of Service
           </h1>
           <p style={{ color: "var(--glass-text-muted)", fontSize: "0.95rem", margin: 0 }}>
-            Last updated: June 2026
+            Last updated: December 2026 (Version 2026-12) • Governed by the laws of India
           </p>
         </div>
       </div>
@@ -89,7 +91,6 @@ export function TermsOfServicePage() {
         gap: "48px",
         position: "relative"
       }}>
-        {/* Sidebar Navigation */}
         <div style={{
           width: "240px",
           flexShrink: 0,
@@ -129,6 +130,7 @@ export function TermsOfServicePage() {
                 position: "relative",
                 transition: "background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1)"
               }}
+              type="button"
             >
               {activeSection === section.id && (
                 <div style={{ position: "absolute", left: 0, top: "18%", bottom: "18%", width: "3px", background: "var(--color-primary)", borderRadius: "0 2px 2px 0" }} />
@@ -139,62 +141,99 @@ export function TermsOfServicePage() {
           ))}
         </div>
 
-        {/* Main Content */}
         <div style={{ flex: 1, lineHeight: "1.75", fontSize: "1rem" }}>
-
           <div id="acceptance" className="policy-section" style={{ marginBottom: "48px" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
               <span className="stat-tile-icon"><PortalIcon name="check-circle" size={16} /></span>
-              1. Acceptance of Terms
+              1. Acceptance &amp; Eligibility
             </h2>
             <p className="surface-inset-box" style={{ color: "var(--glass-text-secondary)" }}>
-              By accessing or using Campus Knowledge Hub, you agree to be bound by these Terms of Service. If you do not agree, please do not use our services.
+              By accessing or using Campus Knowledge Hub, you agree to these Terms of Service and our <Link to="/privacy" style={{ color: "var(--accent-primary)", textDecoration: "underline" }}>Privacy Policy</Link>. Currently, the platform is intended for users in <strong>India aged 18 years or older</strong> (unless future parental/guardian verification is explicitly enabled).
             </p>
           </div>
 
           <div id="accounts" className="policy-section" style={{ marginBottom: "48px" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
               <span className="stat-tile-icon"><PortalIcon name="user" size={16} /></span>
-              2. User Accounts
+              2. Accounts &amp; Representative Responsibilities
             </h2>
-            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "16px" }}>
-              You are responsible for maintaining the security of your account and password. The platform cannot and will not be liable for any loss or damage from your failure to comply with this security obligation.
+            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "12px" }}>
+              You are responsible for keeping your login credentials and 2FA authenticator codes confidential. Account sharing, impersonating faculty or students, or submitting falsified college verification proofs is prohibited.
+            </p>
+            <p className="surface-inset-box" style={{ color: "var(--glass-text-secondary)", borderLeft: "3px solid var(--color-primary)" }}>
+              Representatives managing college profiles must publish accurate, verified information regarding courses, branches, notices, quizzes, and resources.
             </p>
           </div>
 
           <div id="acceptable" className="policy-section" style={{ marginBottom: "48px" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
               <span className="stat-tile-icon"><PortalIcon name="shield" size={16} /></span>
-              3. Acceptable Use
+              3. Acceptable Use, User Content &amp; Copyright
             </h2>
-            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "16px" }}>
-              You agree not to use the platform for any illegal or unauthorized purpose. You must not violate any laws in your jurisdiction (including but not limited to copyright laws).
+            <ul style={{ color: "var(--glass-text-secondary)", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px", marginBottom: "14px" }}>
+              <li>You must not scrape, reverse-engineer, bypass access/payment/quiz PIN controls, upload malware, or attempt prompt injection against AI tools.</li>
+              <li>You retain ownership of original notes/materials you upload and grant Campus Knowledge Hub a non-exclusive license to host, index (including text extraction for authorized search/AI study grounding), and display them according to your selected visibility tier.</li>
+              <li><strong>Copyright &amp; Takedowns (Copyright Act, 1957 / IT Rules, 2021):</strong> Do not upload pirated textbooks, exam leaks, or copyrighted content without authorization. Copyright owners may report infringement via the in-app Report action or by emailing <strong>shibchandan11@gmail.com</strong>; verified infringing items are removed promptly.</li>
+            </ul>
+          </div>
+
+          <div id="payments" className="policy-section" style={{ marginBottom: "48px" }}>
+            <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
+              <span className="stat-tile-icon"><PortalIcon name="shopping-bag" size={16} /></span>
+              4. Payments, Fees, GST &amp; Non-Refundable Policy
+            </h2>
+            <ul style={{ color: "var(--glass-text-secondary)", paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "8px" }}>
+              <li>Paid Marketplace courses, 30-day basic passes, assignment unlocks, and community capacity upgrades are priced in <strong>INR</strong> and processed via <strong>Razorpay</strong>. Marketplace items include a disclosed <strong>5% platform fee</strong> and <strong>18% GST</strong>.</li>
+              <li><strong>30-Day Passes:</strong> Basic passes grant 30 days of access as a one-time payment without automatic recurring billing.</li>
+              <li><strong>Strict Non-Refundable Policy:</strong> Because digital study materials, course unlocks, passes, and capacity upgrades are provisioned immediately upon payment verification, <strong>all completed purchases are non-refundable</strong>, except in cases of verified duplicate charges or failed-delivery debits where Razorpay payment succeeded without unlocking access. Report billing issues within 7 days to <strong>shibchandan11@gmail.com</strong>.</li>
+            </ul>
+          </div>
+
+          <div id="ai-live" className="policy-section" style={{ marginBottom: "48px" }}>
+            <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
+              <span className="stat-tile-icon"><PortalIcon name="sparkles" size={16} /></span>
+              5. AI Tools &amp; Third-Party Live Classes
+            </h2>
+            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "12px" }}>
+              AI Studio and CampusBot are powered by the <strong>Google Gemini API</strong>. AI outputs are study aids only and may contain factual or mathematical errors — always verify against your official syllabus, instructors, and textbooks. We make no guarantee regarding exam scores or academic outcomes.
             </p>
-            <p className="surface-inset-box" style={{ color: "var(--glass-text-secondary)", borderLeft: "3px solid var(--color-primary)" }}>
-              For representatives managing college profiles, you agree to post accurate and verified information regarding branches, cut-offs, and placements.
+            <p style={{ color: "var(--glass-text-secondary)" }}>
+              Live Classes embed third-party <strong>Jitsi Meet (meet.jit.si)</strong> rooms and are governed additionally by Jitsi&apos;s service terms and privacy practices.
             </p>
           </div>
 
           <div id="termination" className="policy-section" style={{ marginBottom: "48px" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
               <span className="stat-tile-icon"><PortalIcon name="x" size={16} /></span>
-              4. Termination
+              6. Suspension &amp; Termination
             </h2>
-            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "16px" }}>
-              We reserve the right to suspend or terminate your account at any time, with or without cause, including for any violation of these Terms of Service.
+            <p style={{ color: "var(--glass-text-secondary)" }}>
+              We may suspend or terminate accounts that violate these Terms, abuse AI or community features, or infringe intellectual property. You may delete your account anytime from <Link to="/account" style={{ color: "var(--accent-primary)", textDecoration: "underline" }}>Account Settings</Link>.
             </p>
           </div>
 
-          <div id="disclaimer" className="policy-section" style={{ marginBottom: "48px" }}>
+          <div id="liability" className="policy-section" style={{ marginBottom: "48px" }}>
             <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
               <span className="stat-tile-icon"><PortalIcon name="alert" size={16} /></span>
-              5. Disclaimer of Warranties
+              7. Disclaimers, Liability &amp; Indemnity
             </h2>
-            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "16px" }}>
-              The service is provided "as is". We make no warranties, expressed or implied, and hereby disclaim all warranties, including without limitation, implied warranties or conditions of merchantability or fitness for a particular purpose.
+            <p style={{ color: "var(--glass-text-secondary)", marginBottom: "12px" }}>
+              The platform is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of uninterrupted availability or academic accuracy. To the maximum extent permitted under Indian law, Campus Knowledge Hub&apos;s aggregate liability for any claim arising from the platform shall not exceed the total fees paid by you to Campus Knowledge Hub in the three (3) months preceding the claim, and we shall not be liable for indirect or consequential damages.
+            </p>
+            <p style={{ color: "var(--glass-text-secondary)" }}>
+              You agree to indemnify Campus Knowledge Hub against third-party claims arising from content you upload or your breach of these Terms.
             </p>
           </div>
 
+          <div id="law" className="policy-section" style={{ marginBottom: "48px" }}>
+            <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--glass-text-primary)", margin: "0 0 16px 0", display: "flex", alignItems: "center", gap: "12px" }}>
+              <span className="stat-tile-icon"><PortalIcon name="mail" size={16} /></span>
+              8. Governing Law, Disputes &amp; Contact
+            </h2>
+            <p style={{ color: "var(--glass-text-secondary)" }}>
+              These Terms are governed by the <strong>laws of India</strong>, and competent courts in India shall have exclusive jurisdiction over disputes. Contact &amp; grievance notices may be sent to <strong>shibchandan11@gmail.com</strong>.
+            </p>
+          </div>
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { PaymentOrder } from "../payments/payment.model.js";
 import {
   buildRazorpayCheckoutPayload,
   createRazorpayOrder,
+  toGatewayAmount,
   verifyRazorpaySignature
 } from "../../services/payment.service.js";
 import { createAuditLog } from "../../services/audit.service.js";
@@ -290,10 +291,18 @@ export async function getMarketplaceItems(req, res, next) {
       MarketplaceItem.countDocuments(filters)
     ]);
 
+    const sanitizedItems = items.map((doc) => {
+      const obj = doc.toObject();
+      if (obj.price > 0) {
+        delete obj.downloadUrl;
+      }
+      return obj;
+    });
+
     res.json({
       success: true,
       data: {
-        items,
+        items: sanitizedItems,
         pagination: {
           page,
           limit,
@@ -364,7 +373,11 @@ export async function purchaseMarketplaceItem(req, res, next) {
           paymentOrderId: existingOrder._id,
           purchaseType: existingOrder.metadata?.purchaseType || purchaseType,
           checkout: buildRazorpayCheckoutPayload({
-            order: { id: existingOrder.gatewayOrderId, amount: existingOrder.amount, currency: existingOrder.currency },
+            order: {
+              id: existingOrder.gatewayOrderId,
+              amount: toGatewayAmount(existingOrder.amount),
+              currency: existingOrder.currency
+            },
             title: item.title,
             description:
               purchaseType === "monthly-subscription"
@@ -435,7 +448,11 @@ export async function purchaseMarketplaceItem(req, res, next) {
         paymentOrderId: paymentOrder._id,
         purchaseType,
         checkout: buildRazorpayCheckoutPayload({
-          order: { id: paymentOrder.gatewayOrderId, amount: paymentOrder.amount, currency: paymentOrder.currency },
+          order: {
+            id: paymentOrder.gatewayOrderId,
+            amount: toGatewayAmount(paymentOrder.amount),
+            currency: paymentOrder.currency
+          },
           title: item.title,
           description:
             purchaseType === "monthly-subscription"

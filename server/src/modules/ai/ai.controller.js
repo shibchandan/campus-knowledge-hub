@@ -1,6 +1,11 @@
 import { AiHistory } from "./aiHistory.model.js";
 import { generateStructuredAnswer, verifyAiProvider } from "./ai.service.js";
 import { Resource } from "../resources/resource.model.js";
+import {
+  buildAccessibleResourceFilter,
+  combineMongoFilters,
+  loadCrossCollegeAccessContext
+} from "../resources/resource.controller.js";
 import { RateLimitBucket, getWindowStart, getExpiryDate } from "../../middleware/rateLimit.js";
 import { env } from "../../config/env.js";
 import { createHttpError, readEnum, readMongoId, readString } from "../../utils/requestValidation.js";
@@ -32,6 +37,7 @@ function scoreResource(resource, terms) {
 }
 
 async function getRelevantResources({
+  user,
   question,
   collegeName = "",
   programId = "",
@@ -50,8 +56,15 @@ async function getRelevantResources({
   if (subjectId) filters.subjectId = subjectId;
   if (categoryId) filters.categoryId = categoryId;
 
+  const accessContext =
+    user?.role === "admin" || !user?.id
+      ? { protectedGrantIds: new Set(), hasBasicSubscription: false }
+      : await loadCrossCollegeAccessContext(user);
+  const accessFilter = buildAccessibleResourceFilter(user, accessContext);
+  const scopedFilter = combineMongoFilters(filters, accessFilter);
+
   const terms = tokenize(question);
-  const resources = await Resource.find(filters)
+  const resources = await Resource.find(scopedFilter)
     .sort({ createdAt: -1 })
     .limit(40)
     .lean();
@@ -109,6 +122,7 @@ async function buildAiResponse({
   );
 
   const sourceResources = await getRelevantResources({
+    user: req.user,
     question,
     collegeName: collegeScope.collegeName,
     programId: req.body?.programId || req.query?.programId || "",
@@ -163,13 +177,13 @@ async function buildAiResponse({
 
     if (bucket.count >= 3) {
       throw createHttpError(
-        429,
-        "You have been temporarily blocked from using AI for 24 hours due to repeated irrelevant questions."
+        "You have been temporarily blocked from using AI for 24 hours due to repeated irrelevant questions.",
+        429
       );
     } else {
       throw createHttpError(
-        400,
-        `Your question was flagged as irrelevant to academics. Strike ${bucket.count}/3. Repeated violations will result in a 24-hour ban.`
+        `Your question was flagged as irrelevant to academics. Strike ${bucket.count}/3. Repeated violations will result in a 24-hour ban.`,
+        400
       );
     }
   }
@@ -267,11 +281,28 @@ export async function askAi(req, res, next) {
       defaultValue: "general"
     });
 
+    const rawFiles = Array.isArray(req.body?.files) ? req.body.files : [];
+    if (rawFiles.length > 3) {
+      throw createHttpError("You can attach up to 3 files per AI question.", 400);
+    }
+    const allowedAiMimes = new Set(["image/png", "image/jpeg", "image/webp", "application/pdf"]);
+    const validatedFiles = rawFiles.map((file) => {
+      const mimeType = String(file?.mimeType || "").trim().toLowerCase();
+      const data = typeof file?.data === "string" ? file.data.trim() : "";
+      if (!allowedAiMimes.has(mimeType) || !data) {
+        throw createHttpError("Only PNG, JPEG, WEBP, or PDF files are permitted in AI Studio.", 400);
+      }
+      if (data.length > 5_500_000) {
+        throw createHttpError("Each AI attachment must be under 4 MB.", 413);
+      }
+      return { mimeType, data };
+    });
+
     const answer = await buildAiResponse({
       req,
       question,
       intent,
-      files: req.body?.files || [],
+      files: validatedFiles,
       persist: true
     });
     res.json({ success: true, data: answer });

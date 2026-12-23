@@ -123,17 +123,18 @@ async function assertRepresentativeCollegeAccess(user, collegeNameNormalized, pr
 export async function listQuizzes(req, res, next) {
   try {
     const filters = {};
+    const role = req.user?.role || "guest";
     const collegeScope = resolveStudentCollegeScope(req, req.query.collegeName, {
       fieldName: "collegeName"
     });
     const collegeName = collegeScope.collegeName;
 
-    if (req.user.role === "student") {
+    if (role === "student") {
       requireStudentAssignedCollege(req);
     }
 
     if (req.query.includeUnpublished === "true") {
-      if (req.user.role === "representative") {
+      if (role === "representative") {
         if (!collegeName) {
           throw createHttpError("collegeName is required to view your unpublished quizzes.");
         }
@@ -153,12 +154,14 @@ export async function listQuizzes(req, res, next) {
         await assertRepresentativeCollegeAccess(req.user, normalizedCollege, programId);
         filters.collegeNameNormalized = normalizedCollege;
         filters.programId = programId;
+      } else if (role !== "admin") {
+        throw createHttpError("Forbidden", 403);
       }
     } else {
       filters.isPublished = true;
       filters.isEnded = { $ne: true };
       const effectiveCollegeName =
-        req.user.role === "student" ? req.user.collegeName : collegeName;
+        role === "student" ? req.user.collegeName : collegeName;
       if (effectiveCollegeName) {
         filters.collegeNameNormalized = normalizeCollegeName(effectiveCollegeName);
       }
@@ -170,7 +173,7 @@ export async function listQuizzes(req, res, next) {
 
     const formattedQuizzes = quizzes.map(q => {
       const obj = q.toObject();
-      if (req.user.role === "student") {
+      if (role !== "admin" && String(obj.createdByUser?._id || obj.createdByUser) !== String(req.user?.id || "")) {
         obj.questionsCount = obj.questions?.length || 0;
         delete obj.questions;
       }
@@ -229,8 +232,11 @@ export async function getQuizById(req, res, next) {
       }
     }
 
+    const isAdmin = req.user.role === "admin";
+    const isOwner = String(quiz.createdByUser?._id || quiz.createdByUser) === String(req.user.id);
+
     const quizObj = quiz.toObject();
-    if (req.user.role === "student") {
+    if (!isAdmin && !isOwner) {
       quizObj.questionsCount = quizObj.questions?.length || 0;
       delete quizObj.questions;
     }
@@ -363,10 +369,12 @@ export async function startQuiz(req, res, next) {
       throw createHttpError("Invalid quiz PIN.", 401);
     }
 
-    // We can just return the quiz (with questions intact)
-    // The frontend will now have the questions to render the active quiz
+    // Strip answer keys before sending questions to test-takers
     const quizObj = quiz.toObject();
     delete quizObj.accessPassword;
+    if (Array.isArray(quizObj.questions)) {
+      quizObj.questions = quizObj.questions.map(({ answer, ...rest }) => rest);
+    }
 
     res.json({ success: true, data: quizObj });
   } catch (error) {
@@ -414,6 +422,10 @@ export async function submitQuiz(req, res, next) {
 
     if (!quiz) {
       throw createHttpError("Quiz not found.", 404);
+    }
+
+    if (!quiz.isPublished || quiz.isEnded) {
+      throw createHttpError("This quiz is not currently accepting submissions.", 403);
     }
 
     if (req.user.role === "student") {

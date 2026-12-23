@@ -32,7 +32,7 @@ export function generateSecret(length = 32) {
 export function calculateToken(secret, counter) {
   const key = base32Decode(secret);
   const counterBuffer = Buffer.alloc(8);
-  
+
   let temp = BigInt(counter);
   for (let i = 7; i >= 0; i--) {
     counterBuffer[i] = Number(temp & 0xffn);
@@ -50,23 +50,31 @@ export function calculateToken(secret, counter) {
   return (code % 1000000).toString().padStart(6, "0");
 }
 
+function timingSafeDigitsEqual(a, b) {
+  const bufA = Buffer.from(String(a), "utf8");
+  const bufB = Buffer.from(String(b), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 export function verifyToken(secret, token, window = 1) {
-  if (!token || token.length !== 6 || isNaN(token)) {
+  const normalized = typeof token === "string" ? token.trim() : "";
+  if (!/^\d{6}$/.test(normalized)) {
     return false;
   }
-  
+
   const currentCounter = Math.floor(Date.now() / 1000 / 30);
-  
+
   for (let i = -window; i <= window; i++) {
     try {
       const calculated = calculateToken(secret, currentCounter + i);
-      if (calculated === token) {
+      if (timingSafeDigitsEqual(calculated, normalized)) {
         return true;
       }
     } catch {
       return false;
     }
   }
-  
+
   return false;
 }

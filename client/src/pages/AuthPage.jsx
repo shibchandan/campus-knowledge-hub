@@ -84,8 +84,10 @@ export function AuthPage() {
   const [success, setSuccess] = useState("");
   const [twoFactorRequired, setTwoFactorRequired] = useState(false);
   const [twoFactorUserId, setTwoFactorUserId] = useState("");
+  const [twoFactorToken, setTwoFactorToken] = useState("");
   const [twoFactorCode, setTwoFactorCode] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [confirmAge18Plus, setConfirmAge18Plus] = useState(false);
   const [isNewCollege, setIsNewCollege] = useState(false);
   const [availableColleges, setAvailableColleges] = useState([]);
   const [verificationEmail, setVerificationEmail] = useState("");
@@ -157,6 +159,7 @@ export function AuthPage() {
       if (result && result.twoFactorRequired) {
         setTwoFactorRequired(true);
         setTwoFactorUserId(result.userId);
+        setTwoFactorToken(result.twoFactorToken || "");
       } else {
         navigate(redirectTo, { replace: true });
       }
@@ -180,7 +183,7 @@ export function AuthPage() {
     setSuccess("");
 
     try {
-      await verify2fa(twoFactorUserId, twoFactorCode);
+      await verify2fa(twoFactorUserId, twoFactorCode, twoFactorToken);
       navigate(redirectTo, { replace: true });
     } catch (requestError) {
       setError(getAuthErrorMessage(requestError, "Invalid 2FA verification code."));
@@ -201,16 +204,25 @@ export function AuthPage() {
       return;
     }
 
+    if (!confirmAge18Plus) {
+      setError("You must confirm you are 18 years of age or older.");
+      setLoading(false);
+      return;
+    }
+
     if (registerForm.role === "representative" && isNewCollege && !registerForm.collegeName.trim()) {
       setError("Please enter your college name.");
       setLoading(false);
       return;
     }
 
-
-
     try {
-      const result = await register(registerForm);
+      const result = await register({
+        ...registerForm,
+        consentAccepted: true,
+        acceptedTermsVersion: "2026-12",
+        ageConfirmed18Plus: true
+      });
       if (result && result.requiresVerification) {
         setVerificationEmail(result.email);
         setMode("verifyEmail");
@@ -553,7 +565,7 @@ export function AuthPage() {
             ) : null}
 
 
-            <label style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", margin: "1rem 0", color: "var(--color-slate-400-adaptive)", fontSize: "0.875rem", cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", margin: "1rem 0 0.5rem", color: "var(--color-slate-400-adaptive)", fontSize: "0.875rem", cursor: "pointer" }}>
               <input
                 id="agreedToTerms"
                 name="agreedToTerms"
@@ -563,7 +575,21 @@ export function AuthPage() {
                 style={{ marginTop: "0.2rem", accentColor: "#3b82f6" }}
               />
               <span>
-                I agree to the <Link to="/terms" style={{ color: "#3b82f6", textDecoration: "none" }}>Terms of Service</Link> and <Link to="/privacy" style={{ color: "#3b82f6", textDecoration: "none" }}>Privacy Policy</Link>.
+                I agree to the <Link to="/terms" style={{ color: "#3b82f6", textDecoration: "none" }}>Terms of Service</Link> and <Link to="/privacy" style={{ color: "#3b82f6", textDecoration: "none" }}>Privacy Policy</Link> (including processing of my account, study resources, and AI queries as described).
+              </span>
+            </label>
+
+            <label style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", margin: "0 0 1rem", color: "var(--color-slate-400-adaptive)", fontSize: "0.875rem", cursor: "pointer" }}>
+              <input
+                id="confirmAge18Plus"
+                name="confirmAge18Plus"
+                type="checkbox"
+                checked={confirmAge18Plus}
+                onChange={(e) => setConfirmAge18Plus(e.target.checked)}
+                style={{ marginTop: "0.2rem", accentColor: "#3b82f6" }}
+              />
+              <span>
+                I confirm that I am <strong>18 years of age or older</strong> (under India&apos;s DPDP Act, users under 18 require verifiable parental consent).
               </span>
             </label>
 

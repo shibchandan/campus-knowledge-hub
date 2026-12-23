@@ -53,6 +53,13 @@ const otpRateLimiter = createRateLimiter({
   keyPrefix: "otp"
 });
 
+const contactRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 5,
+  message: "Too many contact requests. Please try again later.",
+  keyPrefix: "contact"
+});
+
 authRouter.post("/register", authRateLimiter, uploadRateLimiter, upload.single("studentProof"), validateUploadedFile, register);
 authRouter.post("/verify-registration-otp", authRateLimiter, tightSizeGuard, verifyRegistrationOtp);
 authRouter.post("/resend-registration-otp", otpRateLimiter, tightSizeGuard, resendRegistrationOtp);
@@ -85,6 +92,6 @@ authRouter.get("/test-smtp", protect, authorize("admin"), testSmtp);
 authRouter.post("/2fa/setup", protect, setup2fa);
 authRouter.post("/2fa/verify", protect, verifyAndEnable2fa);
 authRouter.post("/2fa/disable", protect, disable2fa);
-authRouter.post("/2fa/login-verify", authRateLimiter, login2fa);
-authRouter.post("/contact-admin", contactAdmin);
+authRouter.post("/2fa/login-verify", authRateLimiter, tightSizeGuard, login2fa);
+authRouter.post("/contact-admin", contactRateLimiter, tightSizeGuard, contactAdmin);
 

@@ -27,8 +27,8 @@ async function checkAiAbuse(req, res, next) {
     if (bucket && bucket.count >= 3) {
       return next(
         createHttpError(
-          429,
-          "You are temporarily blocked from using AI for 24 hours due to repeated irrelevant questions."
+          "You are temporarily blocked from using AI for 24 hours due to repeated irrelevant questions.",
+          429
         )
       );
     }

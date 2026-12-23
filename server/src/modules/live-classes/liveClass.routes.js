@@ -10,7 +10,7 @@ import { cacheMiddleware, invalidateCacheMiddleware } from "../../middleware/cac
 
 export const liveClassRouter = Router();
 
-liveClassRouter.get("/", cacheMiddleware(30), getLiveClasses);
+liveClassRouter.get("/", protect, cacheMiddleware(30), getLiveClasses);
 
 liveClassRouter.post(
   "/",

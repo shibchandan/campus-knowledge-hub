@@ -469,6 +469,14 @@ export function MarketplacePage() {
                       </span>
                     ) : null}
                   </div>
+                  {item.price > 0 ? (
+                    <p className="muted" style={{ fontSize: "0.75rem", marginTop: "8px", marginBottom: 0 }}>
+                      {item.basePrice > 0
+                        ? `Base ${item.currency} ${item.basePrice} + ${item.platformFeePercent ?? 5}% platform fee + ${item.gstPercent ?? 18}% GST. `
+                        : "Includes platform fee & 18% GST. "}
+                      Non-refundable one-time Razorpay payment.
+                    </p>
+                  ) : null}
                 </div>
                 
                 <div className="marketplace-card-footer">

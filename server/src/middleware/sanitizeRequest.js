@@ -3,36 +3,51 @@ import xss from "xss";
 // Use xss library with a strict default configuration
 // This completely mitigates XSS vectors in user input
 const xssFilter = new xss.FilterXSS({
-  whiteList: {}, // Empty whitelist strips ALL HTML tags. Change if rich-text is needed.
+  whiteList: {},
   stripIgnoreTag: true,
   stripIgnoreTagBody: ["script", "style"]
 });
 
-function sanitizeString(value) {
-  // Strip control characters
-  let clean = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
-  // Pass through robust XSS filter
-  clean = xssFilter.process(clean);
-  return clean.trim();
+const PASSWORD_KEYS = new Set([
+  "password",
+  "currentPassword",
+  "newPassword",
+  "confirmPassword"
+]);
+
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function sanitizeString(value, { isPassword = false } = {}) {
+  const withoutControl = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  if (isPassword) {
+    return withoutControl;
+  }
+  return xssFilter.process(withoutControl).trim();
 }
 
-function sanitizeValue(value) {
+function sanitizeValue(value, keyHint = "") {
   if (typeof value === "string") {
-    return sanitizeString(value);
+    return sanitizeString(value, { isPassword: PASSWORD_KEYS.has(keyHint) });
   }
 
   if (Array.isArray(value)) {
-    return value.map(sanitizeValue);
+    return value.map((item) => sanitizeValue(item));
   }
 
   if (value && typeof value === "object") {
     const sanitizedObj = {};
     for (const [key, nestedValue] of Object.entries(value)) {
+      if (typeof key === "string" && FORBIDDEN_KEYS.has(key)) {
+        continue;
+      }
       let sanitizedKey = key;
       if (typeof key === "string") {
         sanitizedKey = key.replace(/^\$/, "").replace(/\./g, "");
       }
-      sanitizedObj[sanitizedKey] = sanitizeValue(nestedValue);
+      if (FORBIDDEN_KEYS.has(sanitizedKey)) {
+        continue;
+      }
+      sanitizedObj[sanitizedKey] = sanitizeValue(nestedValue, sanitizedKey);
     }
     return sanitizedObj;
   }

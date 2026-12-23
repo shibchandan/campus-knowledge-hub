@@ -152,14 +152,17 @@ export function LiveClassesPage() {
           </button>
         </div>
         <div className="jitsi-room-frame">
+          <p className="muted" style={{ fontSize: "0.8125rem", margin: "0 0 8px 0" }}>
+            Live room powered by Jitsi Meet (meet.jit.si). Your display name and email are shared with the session host/room when you click Join.
+          </p>
           <JitsiMeeting
             domain="meet.jit.si"
             roomName={activeRoom.roomName}
             configOverwrite={{
               startWithAudioMuted: true,
-              startWithVideoMuted: false,
+              startWithVideoMuted: true,
               disableModeratorIndicator: true,
-              prejoinPageEnabled: false,
+              prejoinPageEnabled: true,
               toolbarButtons: [
                 "microphone", "camera", "desktop", "chat",
                 "raisehand", "participants-pane", "tileview",

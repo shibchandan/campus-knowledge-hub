@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://campus-knowledge-hub.vercel.app/sitemap.xml
+Sitemap: https://campus-knowledge-hub-client.vercel.app/sitemap.xml

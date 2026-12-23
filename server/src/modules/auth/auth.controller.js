@@ -1,9 +1,10 @@
 import jwt from "jsonwebtoken";
 import { User, TokenBlacklist } from "./auth.model.js";
 import { RefreshToken } from "./refreshToken.model.js";
-import { createToken, createRefreshToken } from "../../utils/createToken.js";
-import { verifyRefreshTokenWithRotation } from "../../utils/verifyToken.js";
+import { createToken, createRefreshToken, createTwoFactorChallengeToken } from "../../utils/createToken.js";
+import { verifyRefreshTokenWithRotation, verifyTokenWithRotation } from "../../utils/verifyToken.js";
 import { generateSecret, verifyToken } from "../../utils/totp.js";
+import { encryptSensitiveField, decryptSensitiveField } from "../../utils/fieldCrypto.js";
 import crypto from "crypto";
 import path from "path";
 import { CollegeCourse } from "../governance/governance.model.js";
@@ -32,7 +33,7 @@ const OTP_COOLDOWN_SECONDS = 60;
 const MAX_OTP_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 const COLLEGE_EMAIL_OTP_EXPIRY_MINUTES = 10;
-const studentProofMimeMatchers = [/^image\//i, /^application\/pdf$/i];
+const studentProofMimeMatchers = [/^image\/(png|jpe?g|webp|gif)$/i, /^application\/pdf$/i];
 
 function getCookieSameSite() {
   if (env.cookieSameSite === "strict") {
@@ -314,6 +315,12 @@ export async function register(req, res, next) {
       await scanFileForMalware(req.file.path);
     }
 
+    const acceptedTermsVersion = typeof req.body?.acceptedTermsVersion === "string"
+      ? req.body.acceptedTermsVersion.trim().slice(0, 40)
+      : "2026-12";
+    const consentAccepted = Boolean(req.body?.consentAccepted);
+    const ageConfirmed18Plus = Boolean(req.body?.ageConfirmed18Plus);
+
     const user = await User.create({
       ...payload,
       role: requestedRepresentative ? "student" : payload.role,
@@ -323,7 +330,10 @@ export async function register(req, res, next) {
       studentProofStoredName: req.file?.filename || "",
       studentProofMimeType: req.file?.mimetype || "",
       studentProofUrl: payload.studentProofUrl || "",
-      officialCollegeEmailVerified: false
+      officialCollegeEmailVerified: false,
+      acceptedTermsAt: consentAccepted ? new Date() : null,
+      acceptedTermsVersion: consentAccepted ? acceptedTermsVersion : "",
+      ageConfirmedAt: ageConfirmed18Plus ? new Date() : null
     });
 
     let collegeEmailOtpSent = false;
@@ -418,9 +428,11 @@ export async function login(req, res, next) {
     }
 
     if (user.twoFactorEnabled) {
+      const twoFactorToken = createTwoFactorChallengeToken(user._id);
       return res.json({
         success: true,
         twoFactorRequired: true,
+        twoFactorToken,
         userId: user._id
       });
     }
@@ -651,13 +663,23 @@ export async function adminUpdateUser(req, res, next) {
     }
 
     Object.assign(user, updates);
+    if (updates.password) {
+      user.passwordChangedAt = new Date();
+      await RefreshToken.updateMany({ user: user._id, isRevoked: false }, { isRevoked: true });
+    }
     await user.save();
+
+    const sanitizedAuditUpdates = { ...updates };
+    if ("password" in sanitizedAuditUpdates) sanitizedAuditUpdates.password = "[REDACTED]";
+    if ("twoFactorSecret" in sanitizedAuditUpdates) sanitizedAuditUpdates.twoFactorSecret = "[REDACTED]";
+    if ("twoFactorTempSecret" in sanitizedAuditUpdates) sanitizedAuditUpdates.twoFactorTempSecret = "[REDACTED]";
+
     await createAuditLog({
       req,
       action: "admin.update_user",
       entityType: "user",
       entityId: user._id,
-      metadata: updates
+      metadata: sanitizedAuditUpdates
     });
 
     res.json({ success: true, data: serializeUserForClient(user, req) });
@@ -724,7 +746,9 @@ export async function changePassword(req, res, next) {
     }
 
     user.password = newPassword;
+    user.passwordChangedAt = new Date();
     await user.save();
+    await RefreshToken.updateMany({ user: user._id, isRevoked: false }, { isRevoked: true });
     await createAuditLog({
       req,
       action: "user.change_password",
@@ -857,6 +881,7 @@ export async function resetPassword(req, res, next) {
     }
 
     user.password = newPassword;
+    user.passwordChangedAt = new Date();
     user.passwordResetOtpHash = "";
     user.passwordResetOtpExpiresAt = null;
     user.passwordResetOtpAttempts = 0;
@@ -864,6 +889,7 @@ export async function resetPassword(req, res, next) {
     user.passwordResetLockedUntil = null;
     user.passwordResetVerifiedAt = new Date();
     await user.save();
+    await RefreshToken.updateMany({ user: user._id, isRevoked: false }, { isRevoked: true });
 
     res.json({
       success: true,
@@ -1140,7 +1166,7 @@ export async function setup2fa(req, res, next) {
     }
 
     const secret = generateSecret();
-    user.twoFactorTempSecret = secret;
+    user.twoFactorTempSecret = encryptSensitiveField(secret);
     user.twoFactorSetupStartedAt = new Date();
     await user.save();
     
@@ -1168,7 +1194,7 @@ export async function verifyAndEnable2fa(req, res, next) {
       throw error;
     }
     
-    const user = await User.findById(req.user.id).select("+twoFactorTempSecret");
+    const user = await User.findById(req.user.id).select("+twoFactorTempSecret +twoFactorSetupStartedAt");
     if (!user) {
       const error = new Error("User not found");
       error.statusCode = 404;
@@ -1180,17 +1206,31 @@ export async function verifyAndEnable2fa(req, res, next) {
       error.statusCode = 400;
       throw error;
     }
-    
-    const isValid = verifyToken(user.twoFactorTempSecret, code);
+
+    if (
+      user.twoFactorSetupStartedAt &&
+      Date.now() - user.twoFactorSetupStartedAt.getTime() > 15 * 60 * 1000
+    ) {
+      user.twoFactorTempSecret = "";
+      user.twoFactorSetupStartedAt = null;
+      await user.save();
+      const error = new Error("2FA setup session expired. Please initiate setup again.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const plainTempSecret = decryptSensitiveField(user.twoFactorTempSecret);
+    const isValid = verifyToken(plainTempSecret, String(code));
     if (!isValid) {
       const error = new Error("Invalid verification code. Please try again.");
       error.statusCode = 400;
       throw error;
     }
     
-    user.twoFactorSecret = user.twoFactorTempSecret;
+    user.twoFactorSecret = encryptSensitiveField(plainTempSecret);
     user.twoFactorEnabled = true;
     user.twoFactorTempSecret = "";
+    user.twoFactorSetupStartedAt = null;
     await user.save();
     
     await createAuditLog({
@@ -1259,28 +1299,74 @@ export async function disable2fa(req, res, next) {
 
 export async function login2fa(req, res, next) {
   try {
-    const { userId, code } = req.body;
-    if (!userId || !code) {
-      const error = new Error("User ID and verification code are required.");
+    const { userId, code, twoFactorToken } = req.body || {};
+    if (!userId || !code || !twoFactorToken) {
+      const error = new Error("Verification token, user ID, and 2FA code are required.");
       error.statusCode = 400;
       throw error;
     }
-    
-    const user = await User.findById(userId).select("+twoFactorSecret");
+
+    let challenge;
+    try {
+      challenge = verifyTokenWithRotation(String(twoFactorToken));
+    } catch {
+      const error = new Error("2FA session expired or invalid. Please log in again.");
+      error.statusCode = 401;
+      throw error;
+    }
+
+    if (challenge?.purpose !== "2fa_login" || String(challenge?.id) !== String(userId)) {
+      const error = new Error("Invalid 2FA verification challenge.");
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const user = await User.findById(userId).select(
+      "+twoFactorSecret +twoFactorFailedAttempts +twoFactorLockedUntil"
+    );
     if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
-      // Don't distinguish between "User not found" and "2FA not enabled" to prevent enumeration
       const error = new Error("Invalid 2FA code or 2FA is not enabled.");
       error.statusCode = 401;
       throw error;
     }
-    
-    const isValid = verifyToken(user.twoFactorSecret, code);
-    if (!isValid) {
-      const error = new Error("Invalid 2FA code.");
-      error.statusCode = 401;
+
+    if (!user.isEmailVerified) {
+      const error = new Error("Please verify your email to log in.");
+      error.statusCode = 403;
+      error.requiresVerification = true;
       throw error;
     }
-    
+
+    if (user.twoFactorLockedUntil && user.twoFactorLockedUntil > new Date()) {
+      const error = new Error("Too many failed 2FA attempts. Please wait 15 minutes and try again.");
+      error.statusCode = 429;
+      throw error;
+    }
+
+    const plainSecret = decryptSensitiveField(user.twoFactorSecret);
+    const isValid = verifyToken(plainSecret, String(code));
+    if (!isValid) {
+      user.twoFactorFailedAttempts = (user.twoFactorFailedAttempts || 0) + 1;
+      if (user.twoFactorFailedAttempts >= 5) {
+        user.twoFactorLockedUntil = new Date(Date.now() + LOCK_MINUTES * 60 * 1000);
+      }
+      await user.save();
+
+      const error = new Error(
+        user.twoFactorLockedUntil
+          ? "Too many failed 2FA attempts. Please wait 15 minutes and try again."
+          : "Invalid 2FA code."
+      );
+      error.statusCode = user.twoFactorLockedUntil ? 429 : 401;
+      throw error;
+    }
+
+    if (user.twoFactorFailedAttempts > 0 || user.twoFactorLockedUntil) {
+      user.twoFactorFailedAttempts = 0;
+      user.twoFactorLockedUntil = null;
+      await user.save();
+    }
+
     const status = user.status || "active";
     if (status !== "active") {
       const error = new Error(
@@ -1291,11 +1377,11 @@ export async function login2fa(req, res, next) {
       error.statusCode = 403;
       throw error;
     }
-    
+
     await syncRepresentativeCollegeFromCourses(user);
-    
+
     const tokenData = await issueTokenPair(user, req, res);
-    
+
     res.json({
       success: true,
       data: tokenData
@@ -1307,26 +1393,35 @@ export async function login2fa(req, res, next) {
 
 export async function contactAdmin(req, res, next) {
   try {
-    const { email, subject, message } = req.body;
-    if (!email || !subject || !message) {
-      const error = new Error("All fields (email, subject, message) are required.");
+    const rawEmail = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const rawSubject = typeof req.body?.subject === "string" ? req.body.subject.replace(/[\r\n]+/g, " ").trim() : "";
+    const rawMessage = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+
+    if (!rawEmail || !/^\S+@\S+\.\S+$/.test(rawEmail) || !rawSubject || !rawMessage) {
+      const error = new Error("Valid email, subject, and message are required.");
       error.statusCode = 400;
       throw error;
     }
-    
-    const text = `Contact Admin form submitted:\nFrom: ${email}\nSubject: ${subject}\nMessage:\n${message}`;
+
+    if (rawSubject.length > 160 || rawMessage.length > 4000) {
+      const error = new Error("Subject or message exceeds allowed length.");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const text = `Contact Admin form submitted:\nFrom: ${rawEmail}\nSubject: ${rawSubject}\nMessage:\n${rawMessage}`;
     const html = `<h3>Contact Admin Inquiry</h3>
-                  <p><strong>From:</strong> ${escapeHtml(email)}</p>
-                  <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+                  <p><strong>From:</strong> ${escapeHtml(rawEmail)}</p>
+                  <p><strong>Subject:</strong> ${escapeHtml(rawSubject)}</p>
                   <p><strong>Message:</strong></p>
-                  <p>${escapeHtml(message).replace(/\\n/g, "<br/>")}</p>`;
-                  
+                  <p>${escapeHtml(rawMessage).replace(/\n/g, "<br/>")}</p>`;
+
     await sendAdminNotification({
-      subject: `[Contact Admin] ${subject}`,
+      subject: `[Contact Admin] ${rawSubject}`,
       text,
       html
     });
-    
+
     res.json({ success: true, message: "Your message has been sent to the administrators." });
   } catch (error) {
     next(error);
@@ -1335,9 +1430,12 @@ export async function contactAdmin(req, res, next) {
 
 export async function verifyRegistrationOtp(req, res, next) {
   try {
-    const { email, otp } = req.body;
-    if (!email || !otp) {
-      const error = new Error("Email and OTP are required.");
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const otp = typeof req.body?.otp === "string" || typeof req.body?.otp === "number"
+      ? String(req.body.otp).trim()
+      : "";
+    if (!email || !/^\S+@\S+\.\S+$/.test(email) || !/^\d{6}$/.test(otp)) {
+      const error = new Error("Valid email and 6-digit OTP are required.");
       error.statusCode = 400;
       throw error;
     }
@@ -1362,7 +1460,7 @@ export async function verifyRegistrationOtp(req, res, next) {
       throw error;
     }
 
-    if (!timingSafeOtpMatch(otp.toString().trim(), user.emailVerificationOtpHash)) {
+    if (!timingSafeOtpMatch(otp, user.emailVerificationOtpHash)) {
       const error = new Error("Invalid verification code.");
       error.statusCode = 400;
       throw error;
@@ -1388,9 +1486,9 @@ export async function verifyRegistrationOtp(req, res, next) {
 
 export async function resendRegistrationOtp(req, res, next) {
   try {
-    const { email } = req.body;
-    if (!email) {
-      const error = new Error("Email is required.");
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      const error = new Error("Valid email is required.");
       error.statusCode = 400;
       throw error;
     }

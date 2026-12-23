@@ -70,8 +70,12 @@ export function AuthProvider({ children }) {
     return response.data.data;
   }, []);
 
-  const verify2fa = useCallback(async (userId, code) => {
-    const response = await apiClient.post("/auth/2fa/login-verify", { userId, code });
+  const verify2fa = useCallback(async (userId, code, twoFactorToken) => {
+    const response = await apiClient.post("/auth/2fa/login-verify", {
+      userId,
+      code,
+      twoFactorToken
+    });
     localStorage.removeItem(COLLEGE_STORAGE_KEY);
     setSession(response.data.data);
     return response.data.data;

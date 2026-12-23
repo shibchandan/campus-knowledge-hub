@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import QRCode from "qrcode";
 import { SectionCard } from "../components/SectionCard";
 import { PortalIcon } from "../components/PortalIcons";
 import { useAuth } from "../auth/AuthContext";
@@ -24,7 +25,9 @@ const defaultPreferences = {
 };
 
 export function AccountSettingsPage() {
-  const { user, updateProfile, refreshCurrentUser } = useAuth();
+  const { user, updateProfile, refreshCurrentUser, logout } = useAuth();
+  const [exportingData, setExportingData] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
   const [showPasswordFields, setShowPasswordFields] = useState({
     current: false,
@@ -283,7 +286,13 @@ export function AccountSettingsPage() {
     setSuccess("");
     try {
       const response = await apiClient.post("/auth/2fa/setup");
-      setSetupData(response.data.data);
+      const data = response.data.data;
+      const qrDataUrl = await QRCode.toDataURL(data.otpauthUrl, {
+        width: 200,
+        margin: 2,
+        errorCorrectionLevel: "M"
+      });
+      setSetupData({ ...data, qrDataUrl });
     } catch (requestError) {
       setError(requestError.response?.data?.message || "Failed to initialize 2FA setup.");
     } finally {
@@ -1428,13 +1437,15 @@ export function AccountSettingsPage() {
                   </p>
 
                   <div className="surface-inset-box" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", padding: "24px", maxWidth: "320px", margin: "0 auto 24px auto" }}>
-                    <img
-                      alt="2FA QR Code"
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(setupData.otpauthUrl)}`}
-                      style={{ borderRadius: "8px", background: "#ffffff", padding: "8px", border: "1px solid var(--glass-border)" }}
-                      width="200"
-                      height="200"
-                    />
+                    {setupData.qrDataUrl ? (
+                      <img
+                        alt="2FA QR Code"
+                        src={setupData.qrDataUrl}
+                        style={{ borderRadius: "8px", background: "#ffffff", padding: "8px", border: "1px solid var(--glass-border)" }}
+                        width="200"
+                        height="200"
+                      />
+                    ) : null}
                     <div style={{ textAlign: "center" }}>
                       <p className="muted" style={{ fontSize: "0.75rem", margin: "0 0 6px" }}>Enter this key manually if needed:</p>
                       <code style={{ background: "var(--glass-bg-hover)", border: "1px solid var(--glass-border)", padding: "4px 8px", borderRadius: "6px", fontSize: "0.875rem", color: "var(--glass-text-primary)", wordBreak: "break-all" }}>{setupData.secret}</code>
@@ -1479,36 +1490,81 @@ export function AccountSettingsPage() {
         </SectionCard>
 
         <SectionCard
-          title="Data Deletion"
-          description="Request to have all your personal data permanently removed from our platform. This action is irreversible."
+          title="Export & Delete Personal Data"
+          description="Download a copy of your account data or permanently delete your account in accordance with applicable data protection laws."
         >
-          <div className="surface-danger-box" style={{ padding: "20px" }}>
-            <h3 style={{ color: "var(--btn-danger-text)", fontSize: "1rem", margin: "0 0 8px 0" }}>Right to be forgotten</h3>
-            <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: "0 0 20px 0", lineHeight: 1.5 }}>
-              In compliance with data protection laws, you can request full deletion of your account and associated personal data.
-              Once processed, you will lose access to all your notes, lectures, and academic records.
-            </p>
-            <button
-              className="action-button reject"
-              onClick={() => {
-                const conf = window.confirm("Are you sure you want to request data deletion? This will send a request to the admin.");
-                if (conf) {
-                  const pwd = requestDeletePassword("your account and all associated data");
-                  if (pwd) {
-                    apiClient.post("/auth/contact-admin", {
-                      email: user?.email,
-                      subject: "URGENT: Data Deletion Request",
-                      message: `I verify my password was entered correctly. Please permanently delete my account and all associated data for user ID: ${user?._id}`
-                    })
-                    .then(() => alert("Your data deletion request has been securely verified and submitted to the admins."))
-                    .catch(() => alert("Failed to submit request. Please try again or contact support."));
+          <div style={{ display: "grid", gap: "16px" }}>
+            <div className="surface-inset-box" style={{ padding: "20px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+              <div>
+                <h3 style={{ fontSize: "1rem", margin: "0 0 4px 0", color: "var(--glass-text-primary)" }}>Download Your Data (JSON)</h3>
+                <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: 0 }}>
+                  Export your profile, preferences, AI study history, uploaded resources, quiz results, and payment history.
+                </p>
+              </div>
+              <button
+                className="action-button neutral"
+                disabled={exportingData}
+                onClick={async () => {
+                  setExportingData(true);
+                  setError("");
+                  try {
+                    const response = await apiClient.get("/settings/me/export");
+                    const blob = new Blob([JSON.stringify(response.data.data, null, 2)], {
+                      type: "application/json"
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const anchor = document.createElement("a");
+                    anchor.href = url;
+                    anchor.download = `campus-knowledge-hub-export-${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    anchor.remove();
+                    URL.revokeObjectURL(url);
+                    setSuccess("Your personal data export has downloaded.");
+                  } catch (requestError) {
+                    setError(requestError.response?.data?.message || "Failed to export account data.");
+                  } finally {
+                    setExportingData(false);
                   }
-                }
-              }}
-              type="button"
-            >
-              Request Data Deletion
-            </button>
+                }}
+                type="button"
+              >
+                {exportingData ? "Preparing Export..." : "Download My Data"}
+              </button>
+            </div>
+
+            <div className="surface-danger-box" style={{ padding: "20px" }}>
+              <h3 style={{ color: "var(--btn-danger-text)", fontSize: "1rem", margin: "0 0 8px 0" }}>Delete Account Permanently</h3>
+              <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: "0 0 20px 0", lineHeight: 1.5 }}>
+                Deleting your account permanently removes your profile, verification documents, personal resources, AI history, notifications, and active sessions. This action is irreversible. Statutory payment records remain anonymized for tax/accounting compliance.
+              </p>
+              <button
+                className="action-button reject"
+                disabled={deletingAccount}
+                onClick={async () => {
+                  const conf = window.confirm("Are you sure you want to permanently delete your account and personal data? This cannot be undone.");
+                  if (!conf) return;
+                  const pwd = requestDeletePassword("your account and all personal data");
+                  if (!pwd) return;
+
+                  setDeletingAccount(true);
+                  setError("");
+                  try {
+                    await apiClient.delete("/settings/me", {
+                      data: { currentPassword: pwd }
+                    });
+                    await logout();
+                  } catch (requestError) {
+                    setError(requestError.response?.data?.message || "Failed to delete account. Verify your current password and try again.");
+                  } finally {
+                    setDeletingAccount(false);
+                  }
+                }}
+                type="button"
+              >
+                {deletingAccount ? "Deleting Account..." : "Delete My Account"}
+              </button>
+            </div>
           </div>
         </SectionCard>
         </>
@@ -1517,27 +1573,26 @@ export function AccountSettingsPage() {
       {activeTab === "billing" ? (
         <SectionCard
           title="Billing & Subscriptions"
-          description="Manage your payment methods, view invoices, and cancel your active subscriptions."
+          description="View your active pass status and billing terms."
         >
           <div className="surface-inset-box" style={{ padding: "20px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px" }}>
               <div>
-                <h3 style={{ margin: "0 0 4px 0", fontSize: "1rem", color: "var(--glass-text-primary)" }}>Current Plan: Free Tier</h3>
-                <p style={{ margin: 0, color: "var(--glass-text-secondary)", fontSize: "0.875rem" }}>You do not have any active paid subscriptions.</p>
+                <h3 style={{ margin: "0 0 4px 0", fontSize: "1rem", color: "var(--glass-text-primary)" }}>
+                  {user?.premiumUntil && new Date(user.premiumUntil) > new Date()
+                    ? "Current Plan: Monthly Basic Pass (Active)"
+                    : "Current Plan: Free Tier"}
+                </h3>
+                <p style={{ margin: 0, color: "var(--glass-text-secondary)", fontSize: "0.875rem" }}>
+                  {user?.premiumUntil && new Date(user.premiumUntil) > new Date()
+                    ? `Active through ${new Date(user.premiumUntil).toLocaleDateString()}. Passes are 30-day one-time unlocks with no automatic recurring charges.`
+                    : "You do not have an active paid 30-day pass."}
+                </p>
               </div>
-              <button
-                className="action-button neutral"
-                disabled
-                style={{ cursor: "not-allowed", opacity: 0.6 }}
-                title="No active subscription to cancel"
-                type="button"
-              >
-                Cancel Subscription
-              </button>
             </div>
             <div style={{ marginTop: "20px", borderTop: "1px solid var(--glass-border)", paddingTop: "16px" }}>
               <p style={{ color: "var(--glass-text-secondary)", fontSize: "0.875rem", margin: 0, lineHeight: 1.5 }}>
-                When you subscribe to a paid plan in the future, you will be able to manage your billing cycle and cancel from this panel.
+                All digital unlocks, 30-day passes, Marketplace purchases, and group capacity upgrades are one-time Razorpay payments processed in INR and are non-refundable once provisioned, except for verified duplicate or failed-delivery debits.
               </p>
             </div>
           </div>

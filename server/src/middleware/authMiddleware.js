@@ -42,6 +42,16 @@ export async function protect(req, _res, next) {
       return next(error);
     }
 
+    if (
+      user.passwordChangedAt &&
+      typeof decoded.iat === "number" &&
+      decoded.iat * 1000 < new Date(user.passwordChangedAt).getTime() - 1000
+    ) {
+      const error = new Error("Session expired after password change. Please log in again.");
+      error.statusCode = 401;
+      return next(error);
+    }
+
     const status = user.status || "active";
 
     if (status !== "active") {

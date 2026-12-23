@@ -9,13 +9,21 @@ import path from "path";
 import { uploadDirectory } from "../../middleware/uploadMiddleware.js";
 import { createAuditLog } from "../../services/audit.service.js";
 import { awardReputation } from "../../services/reputation.service.js";
-import { removeStoredFile, storeUploadedFile, generatePresignedUploadUrl } from "../../services/resourceStorage.service.js";
+import {
+  removeStoredFile,
+  storeUploadedFile,
+  generatePresignedUploadUrl,
+  generatePresignedDownloadUrl,
+  cloudflareR2Configured
+} from "../../services/resourceStorage.service.js";
+import { env } from "../../config/env.js";
 import { sendAdminNotification } from "../../services/email.service.js";
 import { removeTempFile, scanFileForMalware } from "../../services/malwareScan.service.js";
 import { extractTextFromFile } from "../../services/pdfExtract.service.js";
 import {
   buildRazorpayCheckoutPayload,
   createRazorpayOrder,
+  toGatewayAmount,
   verifyRazorpaySignature
 } from "../../services/payment.service.js";
 import { PaymentOrder } from "../payments/payment.model.js";
@@ -245,7 +253,7 @@ async function assertRepresentativeResourceAccess(user, collegeName, programId) 
   }
 }
 
-async function loadCrossCollegeAccessContext(user) {
+export async function loadCrossCollegeAccessContext(user) {
   if (!user?.id) {
     return { protectedGrantIds: new Set(), hasBasicSubscription: false };
   }
@@ -317,7 +325,7 @@ function canAccessResource(resource, user, accessContext = { protectedGrantIds: 
   return false;
 }
 
-function combineMongoFilters(...filters) {
+export function combineMongoFilters(...filters) {
   const activeFilters = filters.filter((filter) => filter && Object.keys(filter).length > 0);
 
   if (!activeFilters.length) {
@@ -340,7 +348,7 @@ export function buildAccessibleResourceFilter(
   }
 
   if (!user?.id) {
-    return {};
+    return { visibility: "public" };
   }
 
   const filters = [{ uploadedBy: user.id }, { visibility: "public" }];
@@ -393,6 +401,12 @@ async function grantProtectedResourceAccess(resource, buyerId, accessType, amoun
 
 export async function getPresignedUrl(req, res, next) {
   try {
+    if (req.user.role === "student") {
+      requireStudentAssignedCollege(req, {
+        unverifiedMessage: "Verify your student college ID before uploading personal resources."
+      });
+    }
+
     const { categoryId, originalName, mimeType, fileSize } = req.query;
 
     const categoryKey = readString(categoryId, { field: "categoryId", min: 2, max: 40 });
@@ -402,7 +416,17 @@ export async function getPresignedUrl(req, res, next) {
       throw createHttpError(`${categoryKey} category requires a file.`, 400);
     }
 
-    if (!mimeAllowed(mimeType, policy.mimeAllowlist)) {
+    const normalizedMime = String(mimeType || "").trim().toLowerCase();
+    if (/^(image\/svg\+xml|text\/html|application\/xhtml\+xml)$/i.test(normalizedMime)) {
+      throw createHttpError("SVG and HTML file uploads are not permitted.", 400);
+    }
+
+    const ext = path.extname(String(originalName || "")).toLowerCase();
+    if ([".exe", ".bat", ".cmd", ".com", ".msi", ".sh", ".js", ".mjs", ".cjs", ".php", ".jar", ".apk", ".svg", ".html", ".htm"].includes(ext)) {
+      throw createHttpError("This file extension is blocked for security reasons.", 400);
+    }
+
+    if (!mimeAllowed(normalizedMime, policy.mimeAllowlist)) {
       throw createHttpError(`Invalid file type for ${categoryKey} category.`, 400);
     }
 
@@ -411,7 +435,10 @@ export async function getPresignedUrl(req, res, next) {
       throw createHttpError(`File is too large for ${categoryKey} category.`, 413);
     }
 
-    const presignedData = await generatePresignedUploadUrl({ originalName, mimeType });
+    const presignedData = await generatePresignedUploadUrl({
+      originalName: String(originalName || ""),
+      mimeType: normalizedMime
+    });
 
     res.json({ success: true, data: presignedData });
   } catch (error) {
@@ -532,14 +559,51 @@ export async function uploadResource(req, res, next) {
 
     let storedFile;
     if (parsedPresignedFile) {
+      const objectKey = readString(parsedPresignedFile.cloudObjectKey, {
+        field: "cloudObjectKey",
+        min: 3,
+        max: 300
+      });
+      const expectedPrefix = `${env.r2Folder.replace(/\/+$/, "")}/`;
+      if (!objectKey.startsWith(expectedPrefix) || objectKey.includes("..")) {
+        throw createHttpError("Invalid cloud object key for presigned upload.", 400);
+      }
+
+      const presignedMime = readString(parsedPresignedFile.fileMimeType, {
+        field: "fileMimeType",
+        min: 3,
+        max: 120
+      }).toLowerCase();
+      if (/^(image\/svg\+xml|text\/html|application\/xhtml\+xml)$/i.test(presignedMime)) {
+        throw createHttpError("SVG and HTML file uploads are not permitted.", 400);
+      }
+      if (!mimeAllowed(presignedMime, policy.mimeAllowlist)) {
+        throw createHttpError(`Invalid file type for ${categoryKey} category.`, 400);
+      }
+
+      const presignedSize = Number(parsedPresignedFile.fileSize || 0);
+      if (!Number.isFinite(presignedSize) || presignedSize <= 0 || (policy.maxFileSize && presignedSize > policy.maxFileSize)) {
+        throw createHttpError("Invalid or oversized file metadata for presigned upload.", 413);
+      }
+
+      const expectedBase = env.r2PublicBaseUrl.replace(/\/+$/, "");
+      const canonicalR2Url = expectedBase ? `${expectedBase}/${objectKey}` : "";
+      if (parsedPresignedFile.fileUrl && expectedBase && !String(parsedPresignedFile.fileUrl).startsWith(`${expectedBase}/`)) {
+        throw createHttpError("Presigned file URL must match the configured storage bucket.", 400);
+      }
+
       storedFile = {
-        fileOriginalName: parsedPresignedFile.fileOriginalName,
-        fileStoredName: parsedPresignedFile.cloudObjectKey,
-        fileMimeType: parsedPresignedFile.fileMimeType,
-        fileSize: parsedPresignedFile.fileSize,
-        fileUrl: parsedPresignedFile.fileUrl,
-        previewUrl: parsedPresignedFile.fileUrl,
-        cloudObjectKey: parsedPresignedFile.cloudObjectKey,
+        fileOriginalName: readString(parsedPresignedFile.fileOriginalName, {
+          field: "fileOriginalName",
+          min: 1,
+          max: 240
+        }),
+        fileStoredName: objectKey,
+        fileMimeType: presignedMime,
+        fileSize: presignedSize,
+        fileUrl: canonicalR2Url,
+        previewUrl: canonicalR2Url,
+        cloudObjectKey: objectKey,
         storageProvider: "cloudflare-r2"
       };
     } else {
@@ -644,8 +708,15 @@ export async function getCategoryCounts(req, res, next) {
       subjectId
     };
 
+    const accessContext =
+      req.user?.role === "admin" || !req.user?.id
+        ? { protectedGrantIds: new Set(), hasBasicSubscription: false }
+        : await loadCrossCollegeAccessContext(req.user);
+    const accessFilter = buildAccessibleResourceFilter(req.user, accessContext);
+    const scopedMatch = combineMongoFilters(matchFilter, accessFilter);
+
     const counts = await Resource.aggregate([
-      { $match: matchFilter },
+      { $match: scopedMatch },
       { $group: { _id: "$categoryId", count: { $sum: 1 } } }
     ]);
 
@@ -781,12 +852,31 @@ export async function downloadResource(req, res, next) {
       );
     }
 
+    if (resource.storageProvider === "cloudflare-r2" && resource.cloudObjectKey && cloudflareR2Configured()) {
+      const signedUrl = await generatePresignedDownloadUrl(resource.cloudObjectKey, {
+        originalName: resource.fileOriginalName,
+        inline: false,
+        expiresIn: 300
+      });
+      if (signedUrl) {
+        res.redirect(signedUrl);
+        return;
+      }
+    }
+
     if (resource.storageProvider !== "local") {
+      if (!/^https?:\/\/\S+$/i.test(resource.fileUrl || "")) {
+        throw createHttpError("Invalid external resource URL.", 400);
+      }
       res.redirect(resource.fileUrl);
       return;
     }
 
-    const filePath = path.resolve(uploadDirectory, resource.fileStoredName);
+    const baseDir = path.resolve(uploadDirectory);
+    const filePath = path.resolve(baseDir, resource.fileStoredName);
+    if (!filePath.startsWith(baseDir + path.sep) && filePath !== baseDir) {
+      throw createHttpError("Invalid resource file path.", 400);
+    }
     res.download(filePath, resource.fileOriginalName || resource.fileStoredName);
   } catch (error) {
     next(error);
@@ -823,12 +913,31 @@ export async function viewResourceFile(req, res, next) {
       );
     }
 
+    if (resource.storageProvider === "cloudflare-r2" && resource.cloudObjectKey && cloudflareR2Configured()) {
+      const signedUrl = await generatePresignedDownloadUrl(resource.cloudObjectKey, {
+        originalName: resource.fileOriginalName,
+        inline: true,
+        expiresIn: 300
+      });
+      if (signedUrl) {
+        res.redirect(signedUrl);
+        return;
+      }
+    }
+
     if (resource.storageProvider !== "local") {
+      if (!/^https?:\/\/\S+$/i.test(resource.fileUrl || "")) {
+        throw createHttpError("Invalid external resource URL.", 400);
+      }
       res.redirect(resource.fileUrl);
       return;
     }
 
-    const filePath = path.resolve(uploadDirectory, resource.fileStoredName);
+    const baseDir = path.resolve(uploadDirectory);
+    const filePath = path.resolve(baseDir, resource.fileStoredName);
+    if (!filePath.startsWith(baseDir + path.sep) && filePath !== baseDir) {
+      throw createHttpError("Invalid resource file path.", 400);
+    }
     if (resource.fileMimeType) {
       res.type(resource.fileMimeType);
     }
@@ -1031,7 +1140,11 @@ export async function unlockProtectedResource(req, res, next) {
           data: {
             paymentOrderId: existingOrder._id,
             checkout: buildRazorpayCheckoutPayload({
-              order: { id: existingOrder.gatewayOrderId, amount: existingOrder.amount, currency: existingOrder.currency },
+              order: {
+                id: existingOrder.gatewayOrderId,
+                amount: toGatewayAmount(existingOrder.amount),
+                currency: existingOrder.currency
+              },
               title: resource.title,
               description: "Protected academic resource unlock",
               customer: req.user
@@ -1088,7 +1201,11 @@ export async function unlockProtectedResource(req, res, next) {
         data: {
           paymentOrderId: paymentOrder._id,
           checkout: buildRazorpayCheckoutPayload({
-            order: { id: paymentOrder.gatewayOrderId, amount: paymentOrder.amount, currency: paymentOrder.currency },
+            order: {
+              id: paymentOrder.gatewayOrderId,
+              amount: toGatewayAmount(paymentOrder.amount),
+              currency: paymentOrder.currency
+            },
             title: resource.title,
             description: "Protected academic resource unlock",
             customer: req.user
@@ -1253,10 +1370,16 @@ export async function reportResource(req, res, next) {
       throw createHttpError("Resource not found.", 404);
     }
 
+    const accessContext = req.user ? await loadCrossCollegeAccessContext(req.user) : undefined;
+    if (!canAccessResource(resource, req.user, accessContext)) {
+      throw createHttpError("You are not allowed to report a resource you cannot access.", 403);
+    }
+
     resource.isFlagged = true;
     await resource.save();
 
-    const reporterName = req.user ? req.user.fullName : "Anonymous Student";
+    const reporterUser = req.user?.id ? await User.findById(req.user.id).select("fullName").lean() : null;
+    const reporterName = reporterUser?.fullName || req.user?.email || "Authenticated User";
     const reporterEmail = req.user ? req.user.email : "N/A";
     const reporterRole = req.user ? req.user.role : "student";
     const uploaderName = resource.uploadedBy ? resource.uploadedBy.fullName : "Unknown";
@@ -1342,7 +1465,7 @@ Please review the resource on the platform database and take appropriate action.
 
 export async function getCollegeResourceReports(req, res, next) {
   try {
-    const managedCourses = await CollegeCourse.find({ addedByRepresentative: req.user._id });
+    const managedCourses = await CollegeCourse.find({ addedByRepresentative: req.user.id });
     const collegeNames = [...new Set(managedCourses.map(c => normalizeCollegeName(c.collegeName)))];
 
     if (collegeNames.length === 0) {
@@ -1369,7 +1492,7 @@ export async function getCollegeResourceReports(req, res, next) {
 export async function dismissResourceReport(req, res, next) {
   try {
     const reportId = readMongoId(req.params.reportId, { field: "reportId" });
-    const managedCourses = await CollegeCourse.find({ addedByRepresentative: req.user._id });
+    const managedCourses = await CollegeCourse.find({ addedByRepresentative: req.user.id });
     const collegeNames = [...new Set(managedCourses.map(c => normalizeCollegeName(c.collegeName)))];
 
     const report = await ResourceReport.findOne({

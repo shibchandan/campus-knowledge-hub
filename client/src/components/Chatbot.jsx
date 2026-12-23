@@ -269,6 +269,9 @@ export function Chatbot() {
                   </button>
                 ))}
               </div>
+              <p style={{ margin: "0 0 6px 0", fontSize: "0.7rem", color: "var(--glass-text-muted)", lineHeight: 1.35 }}>
+                Powered by Google Gemini API. Avoid sharing personal data; verify AI answers with course materials.
+              </p>
               
               <div className="cb-input-wrapper">
                 <input

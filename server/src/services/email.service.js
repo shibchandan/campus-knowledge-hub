@@ -42,10 +42,7 @@ export async function sendEmail({ to, subject, text, html }) {
   const transporter = await getTransporter();
 
   if (!transporter) {
-    console.log("[Email fallback] SMTP is not configured.");
-    console.log(`[Email fallback] To: ${to}`);
-    console.log(`[Email fallback] Subject: ${subject}`);
-    console.log(`[Email fallback] Body: ${text}`);
+    console.log(`[Email fallback] SMTP not configured; skipped dispatch to ${to} (${subject}).`);
     return { delivered: false, fallback: true };
   }
 
@@ -83,9 +80,7 @@ export async function sendAdminNotification({ subject, text, html }) {
     .filter((email, index, list) => list.indexOf(email) === index);
 
   if (recipients.length === 0) {
-    console.log("[Admin notification fallback] No admin notification recipients configured.");
-    console.log(`[Admin notification fallback] Subject: ${subject}`);
-    console.log(`[Admin notification fallback] Body: ${text}`);
+    console.log(`[Admin notification fallback] No recipients configured (${subject}).`);
     return { delivered: false, fallback: true, recipients: [] };
   }
 

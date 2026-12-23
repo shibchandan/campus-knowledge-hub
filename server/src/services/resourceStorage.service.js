@@ -1,7 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { v2 as cloudinary } from "cloudinary";
 import { env } from "../config/env.js";
@@ -70,6 +70,29 @@ export async function generatePresignedUploadUrl({ originalName, mimeType }) {
     cloudObjectKey: objectKey,
     fileUrl: publicUrl
   };
+}
+
+export async function generatePresignedDownloadUrl(
+  objectKey,
+  { originalName = "", inline = false, expiresIn = 300 } = {}
+) {
+  if (!cloudflareR2Configured() || !objectKey) {
+    return "";
+  }
+
+  const client = createR2Client();
+  const safeName = path.basename(originalName || objectKey).replace(/["\r\n]/g, "");
+  const command = new GetObjectCommand({
+    Bucket: env.r2BucketName,
+    Key: objectKey,
+    ResponseContentDisposition: safeName
+      ? `${inline ? "inline" : "attachment"}; filename="${safeName}"`
+      : inline
+        ? "inline"
+        : "attachment"
+  });
+
+  return getSignedUrl(client, command, { expiresIn });
 }
 
 export async function storeUploadedFile(file) {
